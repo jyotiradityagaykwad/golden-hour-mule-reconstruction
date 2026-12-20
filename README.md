@@ -1,7 +1,13 @@
 # Golden-Hour Mule Reconstruction (`paper1_upi_mule` — Revision v2)
 
-**Author:** Jyotiraditya Gaykwad — Cyber Shadow Matrix (MSME-Registered), Faizpur, Maharashtra, India (`jyotiradityagaykwad@gmail.com`)  
-**Licenses:** Code — **MIT** (`LICENSE`) • Synthetic Data — **CC BY 4.0** (`DATA_LICENSE.md`)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25459199.svg)](https://doi.org/10.5281/zenodo.25459199)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0004--2679--378X-green.svg)](https://orcid.org/0009-0004-2679-378X)
+[![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](LICENSE)
+[![Data: CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-lightgrey.svg)](DATA_LICENSE.md)
+
+**Author:** Jyotiraditya Gaykwad ([ORCID: `0009-0004-2679-378X`](https://orcid.org/0009-0004-2679-378X)) — Cyber Shadow Matrix (MSME-Registered), Faizpur, Maharashtra, India (`jyotiradityagaykwad@gmail.com`)  
+**Preprint & Archive (Zenodo, non-peer-reviewed):** [`https://doi.org/10.5281/zenodo.25459199`](https://doi.org/10.5281/zenodo.25459199) *(all versions: `10.5281/zenodo.25459198`)*  
+**Licenses:** Code — **MIT** (`LICENSE`) • Preprint & Synthetic Data — **CC BY 4.0** (`DATA_LICENSE.md`)
 
 A reproducible, leakage-controlled, **strictly temporal (timestamp-batched)** synthetic benchmark and evaluation suite for multi-hop instant-payment (UPI-style) fraud detection, 3-role Smart-Freeze triage, local Monte-Carlo Shapley explainability, and SHA-256 hash-chained DFIR evidence exports.
 
