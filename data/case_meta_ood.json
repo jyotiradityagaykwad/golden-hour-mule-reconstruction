@@ -1,0 +1,852 @@
+{
+  "OOD_0000": {
+    "typology": "digital_arrest",
+    "day": 30,
+    "start_ts": 1769778602,
+    "adaptive_stealth": 1,
+    "victim": "USR_0150",
+    "l1_relay": "DRM_0083",
+    "relay_mules": [
+      "DRM_0005",
+      "DRM_0022",
+      "DRM_0047",
+      "DRM_0060",
+      "DRM_0067",
+      "DRM_0083",
+      "DRM_0165"
+    ],
+    "innocent_sinks": [
+      "MRC_0130"
+    ]
+  },
+  "OOD_0001": {
+    "typology": "task_scam",
+    "day": 28,
+    "start_ts": 1769597560,
+    "adaptive_stealth": 1,
+    "victim": "STU_0186",
+    "l1_relay": "DRM_0019",
+    "relay_mules": [
+      "DRM_0019",
+      "DRM_0075",
+      "DRM_0151",
+      "USR_0014",
+      "USR_0066"
+    ],
+    "innocent_sinks": [
+      "MRC_0072"
+    ]
+  },
+  "OOD_0002": {
+    "typology": "mule_smurfing",
+    "day": 26,
+    "start_ts": 1769421689,
+    "adaptive_stealth": 1,
+    "victim": "USR_0879",
+    "l1_relay": "DRM_0114",
+    "relay_mules": [
+      "DRM_0011",
+      "DRM_0057",
+      "DRM_0070",
+      "DRM_0075",
+      "DRM_0097",
+      "DRM_0099",
+      "DRM_0114",
+      "DRM_0137",
+      "DRM_0141"
+    ],
+    "innocent_sinks": [
+      "MRC_0091"
+    ]
+  },
+  "OOD_0003": {
+    "typology": "wrong_transfer_trap",
+    "day": 27,
+    "start_ts": 1769530855,
+    "adaptive_stealth": 1,
+    "victim": "USR_0400",
+    "l1_relay": "USR_0063",
+    "relay_mules": [
+      "DRM_0034",
+      "DRM_0167",
+      "USR_0056",
+      "USR_0063"
+    ],
+    "innocent_sinks": [
+      "USR_0039"
+    ]
+  },
+  "OOD_0004": {
+    "typology": "qr_diversion",
+    "day": 30,
+    "start_ts": 1769797822,
+    "adaptive_stealth": 1,
+    "victim": "USR_0242",
+    "l1_relay": "USR_0020",
+    "relay_mules": [
+      "DRM_0096",
+      "DRM_0175",
+      "USR_0020",
+      "USR_0035"
+    ],
+    "innocent_sinks": [
+      "MRC_0007"
+    ]
+  },
+  "OOD_0005": {
+    "typology": "digital_arrest",
+    "day": 28,
+    "start_ts": 1769595468,
+    "adaptive_stealth": 1,
+    "victim": "USR_0042",
+    "l1_relay": "DRM_0173",
+    "relay_mules": [
+      "DRM_0002",
+      "DRM_0021",
+      "DRM_0037",
+      "DRM_0050",
+      "DRM_0075",
+      "DRM_0152",
+      "DRM_0173"
+    ],
+    "innocent_sinks": [
+      "MRC_0096"
+    ]
+  },
+  "OOD_0006": {
+    "typology": "task_scam",
+    "day": 29,
+    "start_ts": 1769714529,
+    "adaptive_stealth": 1,
+    "victim": "STU_0194",
+    "l1_relay": "DRM_0028",
+    "relay_mules": [
+      "DRM_0028",
+      "DRM_0038",
+      "DRM_0080",
+      "DRM_0100",
+      "DRM_0104"
+    ],
+    "innocent_sinks": [
+      "MRC_0123"
+    ]
+  },
+  "OOD_0007": {
+    "typology": "mule_smurfing",
+    "day": 29,
+    "start_ts": 1769700361,
+    "adaptive_stealth": 1,
+    "victim": "USR_0168",
+    "l1_relay": "DRM_0081",
+    "relay_mules": [
+      "DRM_0014",
+      "DRM_0061",
+      "DRM_0081",
+      "DRM_0110",
+      "DRM_0112",
+      "USR_0016",
+      "USR_0062"
+    ],
+    "innocent_sinks": [
+      "MRC_0151"
+    ]
+  },
+  "OOD_0008": {
+    "typology": "wrong_transfer_trap",
+    "day": 30,
+    "start_ts": 1769775756,
+    "adaptive_stealth": 1,
+    "victim": "USR_0252",
+    "l1_relay": "DRM_0131",
+    "relay_mules": [
+      "DRM_0023",
+      "DRM_0030",
+      "DRM_0131",
+      "DRM_0163"
+    ],
+    "innocent_sinks": [
+      "USR_0648"
+    ]
+  },
+  "OOD_0009": {
+    "typology": "qr_diversion",
+    "day": 27,
+    "start_ts": 1769510821,
+    "adaptive_stealth": 1,
+    "victim": "USR_0665",
+    "l1_relay": "DRM_0142",
+    "relay_mules": [
+      "DRM_0142",
+      "DRM_0173",
+      "USR_0038",
+      "USR_0070"
+    ],
+    "innocent_sinks": [
+      "MRC_0093"
+    ]
+  },
+  "OOD_0010": {
+    "typology": "digital_arrest",
+    "day": 25,
+    "start_ts": 1769367230,
+    "adaptive_stealth": 1,
+    "victim": "USR_0479",
+    "l1_relay": "DRM_0019",
+    "relay_mules": [
+      "DRM_0003",
+      "DRM_0019",
+      "DRM_0056",
+      "DRM_0088",
+      "DRM_0097",
+      "DRM_0134",
+      "USR_0041",
+      "USR_0051"
+    ],
+    "innocent_sinks": [
+      "MRC_0118"
+    ]
+  },
+  "OOD_0011": {
+    "typology": "task_scam",
+    "day": 28,
+    "start_ts": 1769630055,
+    "adaptive_stealth": 1,
+    "victim": "STU_0130",
+    "l1_relay": "DRM_0131",
+    "relay_mules": [
+      "DRM_0131",
+      "USR_0011",
+      "USR_0014",
+      "USR_0049",
+      "USR_0078"
+    ],
+    "innocent_sinks": [
+      "MRC_0102"
+    ]
+  },
+  "OOD_0012": {
+    "typology": "mule_smurfing",
+    "day": 30,
+    "start_ts": 1769797322,
+    "adaptive_stealth": 1,
+    "victim": "USR_0941",
+    "l1_relay": "USR_0017",
+    "relay_mules": [
+      "DRM_0052",
+      "DRM_0059",
+      "DRM_0082",
+      "DRM_0133",
+      "DRM_0143",
+      "USR_0017",
+      "USR_0064"
+    ],
+    "innocent_sinks": [
+      "MRC_0074"
+    ]
+  },
+  "OOD_0013": {
+    "typology": "wrong_transfer_trap",
+    "day": 25,
+    "start_ts": 1769343828,
+    "adaptive_stealth": 1,
+    "victim": "USR_0349",
+    "l1_relay": "DRM_0128",
+    "relay_mules": [
+      "DRM_0095",
+      "DRM_0128",
+      "DRM_0160",
+      "USR_0073"
+    ],
+    "innocent_sinks": [
+      "USR_0497"
+    ]
+  },
+  "OOD_0014": {
+    "typology": "qr_diversion",
+    "day": 26,
+    "start_ts": 1769443851,
+    "adaptive_stealth": 1,
+    "victim": "USR_0857",
+    "l1_relay": "DRM_0017",
+    "relay_mules": [
+      "DRM_0017",
+      "DRM_0150",
+      "DRM_0156",
+      "DRM_0165"
+    ],
+    "innocent_sinks": [
+      "MRC_0095"
+    ]
+  },
+  "OOD_0015": {
+    "typology": "digital_arrest",
+    "day": 28,
+    "start_ts": 1769593114,
+    "adaptive_stealth": 1,
+    "victim": "USR_0814",
+    "l1_relay": "DRM_0002",
+    "relay_mules": [
+      "DRM_0002",
+      "DRM_0014",
+      "DRM_0064",
+      "DRM_0101",
+      "DRM_0148",
+      "DRM_0160",
+      "DRM_0163"
+    ],
+    "innocent_sinks": [
+      "MRC_0053"
+    ]
+  },
+  "OOD_0016": {
+    "typology": "task_scam",
+    "day": 27,
+    "start_ts": 1769531470,
+    "adaptive_stealth": 1,
+    "victim": "STU_0129",
+    "l1_relay": "DRM_0032",
+    "relay_mules": [
+      "DRM_0032",
+      "DRM_0090",
+      "DRM_0161",
+      "DRM_0168",
+      "USR_0017"
+    ],
+    "innocent_sinks": [
+      "MRC_0011"
+    ]
+  },
+  "OOD_0017": {
+    "typology": "mule_smurfing",
+    "day": 27,
+    "start_ts": 1769529900,
+    "adaptive_stealth": 1,
+    "victim": "USR_0506",
+    "l1_relay": "DRM_0080",
+    "relay_mules": [
+      "DRM_0036",
+      "DRM_0060",
+      "DRM_0074",
+      "DRM_0080",
+      "DRM_0098",
+      "DRM_0099",
+      "DRM_0126",
+      "DRM_0148",
+      "DRM_0173"
+    ],
+    "innocent_sinks": [
+      "MRC_0036"
+    ]
+  },
+  "OOD_0018": {
+    "typology": "wrong_transfer_trap",
+    "day": 28,
+    "start_ts": 1769596582,
+    "adaptive_stealth": 1,
+    "victim": "USR_0395",
+    "l1_relay": "USR_0033",
+    "relay_mules": [
+      "DRM_0000",
+      "DRM_0123",
+      "USR_0033",
+      "USR_0044"
+    ],
+    "innocent_sinks": [
+      "USR_0687"
+    ]
+  },
+  "OOD_0019": {
+    "typology": "qr_diversion",
+    "day": 28,
+    "start_ts": 1769612571,
+    "adaptive_stealth": 1,
+    "victim": "USR_0335",
+    "l1_relay": "DRM_0097",
+    "relay_mules": [
+      "DRM_0065",
+      "DRM_0097",
+      "DRM_0155",
+      "DRM_0171"
+    ],
+    "innocent_sinks": [
+      "MRC_0135"
+    ]
+  },
+  "OOD_0020": {
+    "typology": "digital_arrest",
+    "day": 30,
+    "start_ts": 1769780730,
+    "adaptive_stealth": 1,
+    "victim": "USR_0764",
+    "l1_relay": "DRM_0129",
+    "relay_mules": [
+      "DRM_0000",
+      "DRM_0017",
+      "DRM_0073",
+      "DRM_0074",
+      "DRM_0088",
+      "DRM_0119",
+      "DRM_0129",
+      "DRM_0130",
+      "DRM_0141",
+      "DRM_0142"
+    ],
+    "innocent_sinks": [
+      "MRC_0017"
+    ]
+  },
+  "OOD_0021": {
+    "typology": "task_scam",
+    "day": 30,
+    "start_ts": 1769774004,
+    "adaptive_stealth": 1,
+    "victim": "STU_0059",
+    "l1_relay": "DRM_0155",
+    "relay_mules": [
+      "DRM_0028",
+      "DRM_0046",
+      "DRM_0117",
+      "DRM_0146",
+      "DRM_0155"
+    ],
+    "innocent_sinks": [
+      "MRC_0076"
+    ]
+  },
+  "OOD_0022": {
+    "typology": "mule_smurfing",
+    "day": 28,
+    "start_ts": 1769608894,
+    "adaptive_stealth": 1,
+    "victim": "USR_0913",
+    "l1_relay": "DRM_0026",
+    "relay_mules": [
+      "DRM_0026",
+      "DRM_0043",
+      "DRM_0049",
+      "DRM_0051",
+      "DRM_0054",
+      "DRM_0086",
+      "DRM_0099",
+      "DRM_0103",
+      "DRM_0106",
+      "DRM_0172"
+    ],
+    "innocent_sinks": [
+      "MRC_0092"
+    ]
+  },
+  "OOD_0023": {
+    "typology": "wrong_transfer_trap",
+    "day": 25,
+    "start_ts": 1769364200,
+    "adaptive_stealth": 1,
+    "victim": "USR_0377",
+    "l1_relay": "USR_0023",
+    "relay_mules": [
+      "DRM_0077",
+      "DRM_0088",
+      "DRM_0122",
+      "USR_0023"
+    ],
+    "innocent_sinks": [
+      "USR_0412"
+    ]
+  },
+  "OOD_0024": {
+    "typology": "qr_diversion",
+    "day": 26,
+    "start_ts": 1769443665,
+    "adaptive_stealth": 1,
+    "victim": "USR_0430",
+    "l1_relay": "DRM_0157",
+    "relay_mules": [
+      "DRM_0086",
+      "DRM_0157",
+      "USR_0006",
+      "USR_0057"
+    ],
+    "innocent_sinks": [
+      "MRC_0133"
+    ]
+  },
+  "OOD_0025": {
+    "typology": "digital_arrest",
+    "day": 26,
+    "start_ts": 1769429994,
+    "adaptive_stealth": 1,
+    "victim": "USR_0841",
+    "l1_relay": "DRM_0148",
+    "relay_mules": [
+      "DRM_0017",
+      "DRM_0023",
+      "DRM_0082",
+      "DRM_0126",
+      "DRM_0132",
+      "DRM_0148",
+      "DRM_0154",
+      "DRM_0163"
+    ],
+    "innocent_sinks": [
+      "MRC_0155"
+    ]
+  },
+  "OOD_0026": {
+    "typology": "task_scam",
+    "day": 27,
+    "start_ts": 1769529136,
+    "adaptive_stealth": 1,
+    "victim": "STU_0186",
+    "l1_relay": "DRM_0056",
+    "relay_mules": [
+      "DRM_0036",
+      "DRM_0056",
+      "DRM_0110",
+      "DRM_0123",
+      "DRM_0167"
+    ],
+    "innocent_sinks": [
+      "MRC_0063"
+    ]
+  },
+  "OOD_0027": {
+    "typology": "mule_smurfing",
+    "day": 27,
+    "start_ts": 1769509465,
+    "adaptive_stealth": 1,
+    "victim": "USR_0134",
+    "l1_relay": "DRM_0047",
+    "relay_mules": [
+      "DRM_0047",
+      "DRM_0122",
+      "DRM_0128",
+      "DRM_0169",
+      "DRM_0172",
+      "USR_0000",
+      "USR_0034",
+      "USR_0063"
+    ],
+    "innocent_sinks": [
+      "MRC_0073"
+    ]
+  },
+  "OOD_0028": {
+    "typology": "wrong_transfer_trap",
+    "day": 29,
+    "start_ts": 1769711034,
+    "adaptive_stealth": 1,
+    "victim": "USR_0818",
+    "l1_relay": "DRM_0145",
+    "relay_mules": [
+      "DRM_0017",
+      "DRM_0053",
+      "DRM_0139",
+      "DRM_0145"
+    ],
+    "innocent_sinks": [
+      "USR_0932"
+    ]
+  },
+  "OOD_0029": {
+    "typology": "qr_diversion",
+    "day": 29,
+    "start_ts": 1769683610,
+    "adaptive_stealth": 1,
+    "victim": "USR_0712",
+    "l1_relay": "DRM_0156",
+    "relay_mules": [
+      "DRM_0016",
+      "DRM_0042",
+      "DRM_0156",
+      "DRM_0175"
+    ],
+    "innocent_sinks": [
+      "MRC_0039"
+    ]
+  },
+  "OOD_0030": {
+    "typology": "digital_arrest",
+    "day": 26,
+    "start_ts": 1769440557,
+    "adaptive_stealth": 1,
+    "victim": "USR_0273",
+    "l1_relay": "DRM_0055",
+    "relay_mules": [
+      "DRM_0012",
+      "DRM_0028",
+      "DRM_0055",
+      "DRM_0122",
+      "DRM_0136",
+      "DRM_0150",
+      "DRM_0156",
+      "DRM_0157",
+      "USR_0014"
+    ],
+    "innocent_sinks": [
+      "MRC_0015"
+    ]
+  },
+  "OOD_0031": {
+    "typology": "task_scam",
+    "day": 25,
+    "start_ts": 1769348289,
+    "adaptive_stealth": 1,
+    "victim": "STU_0108",
+    "l1_relay": "DRM_0116",
+    "relay_mules": [
+      "DRM_0022",
+      "DRM_0045",
+      "DRM_0073",
+      "DRM_0116",
+      "DRM_0145"
+    ],
+    "innocent_sinks": [
+      "MRC_0051"
+    ]
+  },
+  "OOD_0032": {
+    "typology": "mule_smurfing",
+    "day": 28,
+    "start_ts": 1769603160,
+    "adaptive_stealth": 1,
+    "victim": "USR_0019",
+    "l1_relay": "USR_0042",
+    "relay_mules": [
+      "DRM_0003",
+      "DRM_0007",
+      "DRM_0035",
+      "DRM_0045",
+      "DRM_0102",
+      "USR_0001",
+      "USR_0023",
+      "USR_0031",
+      "USR_0042",
+      "USR_0061"
+    ],
+    "innocent_sinks": [
+      "MRC_0114"
+    ]
+  },
+  "OOD_0033": {
+    "typology": "wrong_transfer_trap",
+    "day": 26,
+    "start_ts": 1769427381,
+    "adaptive_stealth": 1,
+    "victim": "USR_0520",
+    "l1_relay": "DRM_0003",
+    "relay_mules": [
+      "DRM_0003",
+      "DRM_0032",
+      "DRM_0062",
+      "DRM_0093"
+    ],
+    "innocent_sinks": [
+      "USR_0557"
+    ]
+  },
+  "OOD_0034": {
+    "typology": "qr_diversion",
+    "day": 25,
+    "start_ts": 1769355301,
+    "adaptive_stealth": 1,
+    "victim": "USR_0280",
+    "l1_relay": "DRM_0131",
+    "relay_mules": [
+      "DRM_0038",
+      "DRM_0073",
+      "DRM_0115",
+      "DRM_0131"
+    ],
+    "innocent_sinks": [
+      "MRC_0081"
+    ]
+  },
+  "OOD_0035": {
+    "typology": "digital_arrest",
+    "day": 29,
+    "start_ts": 1769706588,
+    "adaptive_stealth": 1,
+    "victim": "USR_0846",
+    "l1_relay": "USR_0010",
+    "relay_mules": [
+      "DRM_0002",
+      "DRM_0019",
+      "DRM_0044",
+      "DRM_0072",
+      "DRM_0073",
+      "DRM_0096",
+      "DRM_0140",
+      "USR_0004",
+      "USR_0010"
+    ],
+    "innocent_sinks": [
+      "MRC_0089"
+    ]
+  },
+  "OOD_0036": {
+    "typology": "task_scam",
+    "day": 29,
+    "start_ts": 1769688613,
+    "adaptive_stealth": 1,
+    "victim": "STU_0011",
+    "l1_relay": "DRM_0171",
+    "relay_mules": [
+      "DRM_0008",
+      "DRM_0012",
+      "DRM_0110",
+      "DRM_0171",
+      "USR_0068"
+    ],
+    "innocent_sinks": [
+      "MRC_0136"
+    ]
+  },
+  "OOD_0037": {
+    "typology": "mule_smurfing",
+    "day": 29,
+    "start_ts": 1769679513,
+    "adaptive_stealth": 1,
+    "victim": "USR_0494",
+    "l1_relay": "DRM_0067",
+    "relay_mules": [
+      "DRM_0032",
+      "DRM_0067",
+      "DRM_0069",
+      "DRM_0085",
+      "DRM_0117",
+      "DRM_0125",
+      "USR_0019"
+    ],
+    "innocent_sinks": [
+      "MRC_0054"
+    ]
+  },
+  "OOD_0038": {
+    "typology": "wrong_transfer_trap",
+    "day": 26,
+    "start_ts": 1769429842,
+    "adaptive_stealth": 1,
+    "victim": "USR_0190",
+    "l1_relay": "DRM_0060",
+    "relay_mules": [
+      "DRM_0060",
+      "DRM_0085",
+      "DRM_0139",
+      "DRM_0179"
+    ],
+    "innocent_sinks": [
+      "USR_0220"
+    ]
+  },
+  "OOD_0039": {
+    "typology": "qr_diversion",
+    "day": 30,
+    "start_ts": 1769795471,
+    "adaptive_stealth": 1,
+    "victim": "USR_0805",
+    "l1_relay": "DRM_0090",
+    "relay_mules": [
+      "DRM_0036",
+      "DRM_0054",
+      "DRM_0090",
+      "USR_0072"
+    ],
+    "innocent_sinks": [
+      "MRC_0104"
+    ]
+  },
+  "OOD_0040": {
+    "typology": "digital_arrest",
+    "day": 29,
+    "start_ts": 1769704978,
+    "adaptive_stealth": 1,
+    "victim": "USR_0553",
+    "l1_relay": "USR_0067",
+    "relay_mules": [
+      "DRM_0034",
+      "DRM_0089",
+      "DRM_0126",
+      "DRM_0157",
+      "DRM_0175",
+      "USR_0067",
+      "USR_0077"
+    ],
+    "innocent_sinks": [
+      "MRC_0146"
+    ]
+  },
+  "OOD_0041": {
+    "typology": "task_scam",
+    "day": 25,
+    "start_ts": 1769353990,
+    "adaptive_stealth": 1,
+    "victim": "STU_0213",
+    "l1_relay": "DRM_0160",
+    "relay_mules": [
+      "DRM_0071",
+      "DRM_0092",
+      "DRM_0160",
+      "DRM_0165",
+      "DRM_0166"
+    ],
+    "innocent_sinks": [
+      "MRC_0036"
+    ]
+  },
+  "OOD_0042": {
+    "typology": "mule_smurfing",
+    "day": 27,
+    "start_ts": 1769542701,
+    "adaptive_stealth": 1,
+    "victim": "USR_0187",
+    "l1_relay": "DRM_0002",
+    "relay_mules": [
+      "DRM_0002",
+      "DRM_0010",
+      "DRM_0053",
+      "DRM_0061",
+      "DRM_0071",
+      "DRM_0133",
+      "DRM_0143",
+      "USR_0027",
+      "USR_0045"
+    ],
+    "innocent_sinks": [
+      "MRC_0010"
+    ]
+  },
+  "OOD_0043": {
+    "typology": "wrong_transfer_trap",
+    "day": 27,
+    "start_ts": 1769510458,
+    "adaptive_stealth": 1,
+    "victim": "USR_0304",
+    "l1_relay": "USR_0010",
+    "relay_mules": [
+      "DRM_0073",
+      "DRM_0081",
+      "USR_0010",
+      "USR_0075"
+    ],
+    "innocent_sinks": [
+      "USR_0512"
+    ]
+  },
+  "OOD_0044": {
+    "typology": "qr_diversion",
+    "day": 27,
+    "start_ts": 1769529601,
+    "adaptive_stealth": 1,
+    "victim": "USR_0570",
+    "l1_relay": "DRM_0034",
+    "relay_mules": [
+      "DRM_0034",
+      "DRM_0046",
+      "DRM_0050",
+      "DRM_0056"
+    ],
+    "innocent_sinks": [
+      "MRC_0032"
+    ]
+  }
+}

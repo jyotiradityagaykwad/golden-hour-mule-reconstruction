@@ -1,0 +1,242 @@
+{
+  "schema_version": "1.0",
+  "case_id": "STD_0015",
+  "typology": "digital_arrest",
+  "adaptive_stealth": false,
+  "generated_utc": "2026-12-19T17:02:28Z",
+  "summary": {
+    "n_hops": 8,
+    "victim": "USR_0214",
+    "layer1_relay": "DRM_0147",
+    "relay_mules": [
+      "DRM_0141",
+      "DRM_0142",
+      "DRM_0147",
+      "DRM_0149"
+    ],
+    "innocent_sinks": [
+      "MRC_0055"
+    ],
+    "total_flow_inr": 133809.2
+  },
+  "explainability": {
+    "case_id": "STD_0015",
+    "tx_id": "TX00500160",
+    "base_value": 0.00277,
+    "pred_value": 0.99951,
+    "top_reasons": [
+      {
+        "feature": "log_amount",
+        "label": "Transfer amount magnitude",
+        "value": 9.4532,
+        "shapley_contribution": 0.39367
+      },
+      {
+        "feature": "dst_unique_in_24h",
+        "label": "Receiver incoming fan-in (24h)",
+        "value": 1.0,
+        "shapley_contribution": 0.13704
+      },
+      {
+        "feature": "src_in_out_ratio_1h",
+        "label": "1-hour pass-through ratio",
+        "value": 0.9401,
+        "shapley_contribution": 0.08542
+      },
+      {
+        "feature": "src_holding_time_log",
+        "label": "Short sender holding time (rapid relay)",
+        "value": 6.2126,
+        "shapley_contribution": 0.08537
+      },
+      {
+        "feature": "dst_dormancy_gap_days",
+        "label": "Receiver dormant wake-up gap",
+        "value": 8.9063,
+        "shapley_contribution": 0.08215
+      },
+      {
+        "feature": "src_tx_out_10m",
+        "label": "10-minute outgoing burst count",
+        "value": 3.0,
+        "shapley_contribution": 0.06287
+      },
+      {
+        "feature": "src_in_out_ratio_24h",
+        "label": "24-hour pass-through ratio",
+        "value": 0.9401,
+        "shapley_contribution": 0.04942
+      },
+      {
+        "feature": "src_dormancy_gap_days",
+        "label": "Sender dormant wake-up gap",
+        "value": 0.002,
+        "shapley_contribution": 0.03003
+      },
+      {
+        "feature": "src_amt_vs_avg_in_ratio",
+        "label": "Amount spike vs historical average inflow",
+        "value": 0.5864,
+        "shapley_contribution": 0.0233
+      },
+      {
+        "feature": "dst_in_out_ratio_24h",
+        "label": "Receiver 24-hour sweep-out ratio",
+        "value": 0.0,
+        "shapley_contribution": 0.02188
+      }
+    ]
+  },
+  "integrity": {
+    "algorithm": "SHA-256 hash chain",
+    "head_hash": "b74fc5927cce768922a33ea8c14005b03824b6cdb69ca0c33f0bde89ad2e2f09",
+    "verification_passed": true,
+    "tamper_test_detected": true
+  },
+  "timeline_hash_chain": [
+    {
+      "seq": 1,
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event": {
+        "tx_id": "TX00500154",
+        "utc_time": "2026-01-29T13:07:36Z",
+        "epoch_s": 1769692056,
+        "hop_num": 1,
+        "src": "USR_0214",
+        "src_bank": "BANK_E",
+        "dst": "DRM_0147",
+        "dst_bank": "BANK_F",
+        "amount_inr": 51363.55,
+        "is_cashout_exit": false,
+        "dst_policy_action": "PASS_NORMAL"
+      },
+      "event_hash": "7d042435fa077220f1ff1a68fba9147dcb53c744b4140f5f20647f162cc2297f"
+    },
+    {
+      "seq": 2,
+      "prev_hash": "7d042435fa077220f1ff1a68fba9147dcb53c744b4140f5f20647f162cc2297f",
+      "event": {
+        "tx_id": "TX00500155",
+        "utc_time": "2026-01-29T13:08:50Z",
+        "epoch_s": 1769692130,
+        "hop_num": 2,
+        "src": "DRM_0147",
+        "src_bank": "BANK_F",
+        "dst": "MRC_0055",
+        "dst_bank": "BANK_D",
+        "amount_inr": 12327.25,
+        "is_cashout_exit": false,
+        "dst_policy_action": "STAY_OPEN_TARGETED_LIEN"
+      },
+      "event_hash": "406ed8b70fdb802f111adf6fb427b301ca6c58d9fa5367df185cc29d3a583d07"
+    },
+    {
+      "seq": 3,
+      "prev_hash": "406ed8b70fdb802f111adf6fb427b301ca6c58d9fa5367df185cc29d3a583d07",
+      "event": {
+        "tx_id": "TX00500156",
+        "utc_time": "2026-01-29T13:09:54Z",
+        "epoch_s": 1769692194,
+        "hop_num": 2,
+        "src": "DRM_0147",
+        "src_bank": "BANK_F",
+        "dst": "DRM_0141",
+        "dst_bank": "BANK_C",
+        "amount_inr": 11734.01,
+        "is_cashout_exit": false,
+        "dst_policy_action": "HOLD_RELAY_MULE"
+      },
+      "event_hash": "e55a13cea3cbedfcc904486a1c5b39655df7e2a66f1113a7fe2868f6e95a358f"
+    },
+    {
+      "seq": 4,
+      "prev_hash": "e55a13cea3cbedfcc904486a1c5b39655df7e2a66f1113a7fe2868f6e95a358f",
+      "event": {
+        "tx_id": "TX00500158",
+        "utc_time": "2026-01-29T13:13:05Z",
+        "epoch_s": 1769692385,
+        "hop_num": 2,
+        "src": "DRM_0147",
+        "src_bank": "BANK_F",
+        "dst": "DRM_0149",
+        "dst_bank": "BANK_B",
+        "amount_inr": 11476.73,
+        "is_cashout_exit": false,
+        "dst_policy_action": "HOLD_RELAY_MULE"
+      },
+      "event_hash": "fbdb4f2716641e704e290495a17199470c55611c0e25c24ee395614305b68d75"
+    },
+    {
+      "seq": 5,
+      "prev_hash": "fbdb4f2716641e704e290495a17199470c55611c0e25c24ee395614305b68d75",
+      "event": {
+        "tx_id": "TX00500160",
+        "utc_time": "2026-01-29T13:15:54Z",
+        "epoch_s": 1769692554,
+        "hop_num": 2,
+        "src": "DRM_0147",
+        "src_bank": "BANK_F",
+        "dst": "DRM_0142",
+        "dst_bank": "BANK_D",
+        "amount_inr": 12747.41,
+        "is_cashout_exit": false,
+        "dst_policy_action": "HOLD_RELAY_MULE"
+      },
+      "event_hash": "5b48b7be56367735a2f36ac8f59508d8871f4b6071ab4cdbb0e35ad90036bb66"
+    },
+    {
+      "seq": 6,
+      "prev_hash": "5b48b7be56367735a2f36ac8f59508d8871f4b6071ab4cdbb0e35ad90036bb66",
+      "event": {
+        "tx_id": "TX00500159",
+        "utc_time": "2026-01-29T13:19:04Z",
+        "epoch_s": 1769692744,
+        "hop_num": 3,
+        "src": "DRM_0149",
+        "src_bank": "BANK_B",
+        "dst": "EXT_0063",
+        "dst_bank": "BANK_A",
+        "amount_inr": 10902.9,
+        "is_cashout_exit": true,
+        "dst_policy_action": "HOLD_RELAY_MULE"
+      },
+      "event_hash": "c4be76ee15ec3c086c9a90c758a61864e5abfb6547b22d5273d32370fcb33823"
+    },
+    {
+      "seq": 7,
+      "prev_hash": "c4be76ee15ec3c086c9a90c758a61864e5abfb6547b22d5273d32370fcb33823",
+      "event": {
+        "tx_id": "TX00500157",
+        "utc_time": "2026-01-29T13:21:00Z",
+        "epoch_s": 1769692860,
+        "hop_num": 3,
+        "src": "DRM_0141",
+        "src_bank": "BANK_C",
+        "dst": "EXT_0063",
+        "dst_bank": "BANK_A",
+        "amount_inr": 11147.31,
+        "is_cashout_exit": true,
+        "dst_policy_action": "HOLD_RELAY_MULE"
+      },
+      "event_hash": "b68f91bf61eedb9b2585e3bac995ae3aa1a953b2f4423e6c9733b62b2a679628"
+    },
+    {
+      "seq": 8,
+      "prev_hash": "b68f91bf61eedb9b2585e3bac995ae3aa1a953b2f4423e6c9733b62b2a679628",
+      "event": {
+        "tx_id": "TX00500161",
+        "utc_time": "2026-01-29T13:28:51Z",
+        "epoch_s": 1769693331,
+        "hop_num": 3,
+        "src": "DRM_0142",
+        "src_bank": "BANK_D",
+        "dst": "EXT_0063",
+        "dst_bank": "BANK_A",
+        "amount_inr": 12110.04,
+        "is_cashout_exit": true,
+        "dst_policy_action": "HOLD_RELAY_MULE"
+      },
+      "event_hash": "b74fc5927cce768922a33ea8c14005b03824b6cdb69ca0c33f0bde89ad2e2f09"
+    }
+  ]
+}

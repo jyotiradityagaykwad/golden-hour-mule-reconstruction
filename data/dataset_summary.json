@@ -1,0 +1,9 @@
+{
+  "n_accounts": 1800,
+  "n_tx_std": 125517,
+  "n_fraud_edges_std": 1706,
+  "fraud_edge_rate_std": 0.01359,
+  "n_cases_std": 160,
+  "n_tx_ood": 124425,
+  "n_cases_ood": 45
+}

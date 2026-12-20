@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# External large public datasets (do NOT commit raw CSVs; cite & link instead)
+data/external/*.csv
+data/external/*.zip
+data/external/*.gz
+
+# Generated raw CSVs (reproducible via run_all.py / run_v2.py)
+data/*.csv
+
+# Legacy / review-response artifacts excluded from clean v2 GitHub & Zenodo releases
+archive/
+paper/revision_response.md
+
+# Build / temp / OS
+_reel_build/
+*.log
+.DS_Store
+Thumbs.db
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc

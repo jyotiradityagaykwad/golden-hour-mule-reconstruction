@@ -1,0 +1,46 @@
+{
+  "split": {
+    "method": "chronological_timestamp_boundary",
+    "train_n": 305397,
+    "train_pos": 15,
+    "train_ts_min": 1661990400,
+    "train_ts_max": 1661992020,
+    "train_unique_ts": 28,
+    "val_n": 69694,
+    "val_pos": 21,
+    "val_ts_min": 1661992080,
+    "val_ts_max": 1661997300,
+    "val_unique_ts": 88,
+    "test_n": 124909,
+    "test_pos": 157,
+    "test_ts_min": 1661997360,
+    "test_ts_max": 1662491760,
+    "test_unique_ts": 365,
+    "test_prevalence": 0.001257
+  },
+  "models": {
+    "HGB_Flat": {
+      "roc_auc": 0.4538,
+      "pr_auc": 0.0205,
+      "pr_auc_lift_vs_prevalence": 16.32,
+      "recall_at_01pct_fpr": 0.0573,
+      "recall_at_05pct_fpr": 0.0573
+    },
+    "HGB_Full": {
+      "roc_auc": 0.452,
+      "pr_auc": 0.0018,
+      "pr_auc_lift_vs_prevalence": 1.4,
+      "recall_at_01pct_fpr": 0.0127,
+      "recall_at_05pct_fpr": 0.0127
+    },
+    "RF_Full": {
+      "roc_auc": 0.7929,
+      "pr_auc": 0.0086,
+      "pr_auc_lift_vs_prevalence": 6.81,
+      "recall_at_01pct_fpr": 0.0,
+      "recall_at_05pct_fpr": 0.0828
+    }
+  },
+  "dataset": "ibm_aml",
+  "source_path": "data\\external\\HI-Small_Trans_sample.csv"
+}
