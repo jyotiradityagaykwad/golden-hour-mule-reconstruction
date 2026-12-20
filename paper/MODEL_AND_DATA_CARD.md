@@ -1,6 +1,6 @@
 # Model Card & Data Card — Golden-Hour Mule Reconstruction (v2)
 
-**Author / Maintainer:** Jyotiraditya Gaykwad — Cyber Shadow Matrix (MSME-Registered), Faizpur, Maharashtra, India (`jyotiradityagaykwad@gmail.com`)  
+**Author / Maintainer:** Jyotiraditya Gaykwad (ORCID: [`0009-0004-2679-378X`](https://orcid.org/0009-0004-2679-378X)) — Cyber Shadow Matrix (MSME-Registered), Faizpur, Maharashtra, India (`jyotiradityagaykwad@gmail.com`)  
 **Licenses:** Code: MIT (`LICENSE`) | Synthetic Data: CC BY 4.0 (`DATA_LICENSE.md`)
 
 ---

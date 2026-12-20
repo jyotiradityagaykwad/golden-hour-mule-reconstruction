@@ -1,6 +1,6 @@
 # Golden-Hour Mule Reconstruction: A Leakage-Controlled Rolling Graph-Temporal Benchmark and Explainable Smart-Freeze Framework for Instant-Payment Fraud
 
-**Author:** Jyotiraditya Gaykwad  
+**Author:** Jyotiraditya Gaykwad (ORCID: [`0009-0004-2679-378X`](https://orcid.org/0009-0004-2679-378X))  
 **Affiliation:** Cyber Shadow Matrix (MSME-Registered), Faizpur, Maharashtra, India  
 **Email:** jyotiradityagaykwad@gmail.com  
 **Code & Data Licenses:** Code — MIT (`LICENSE`); Synthetic Benchmark — CC BY 4.0 (`DATA_LICENSE.md`)
