@@ -73,11 +73,16 @@ def generate_fig8(
     b3 = ax2.bar(x - w / 2, ps_lift, width=w, color="#0284c7", label=f"PaySim (base={ps_prev:.5f})")
     b4 = ax2.bar(x + w / 2, ibm_lift, width=w, color="#f97316", label=f"IBM AML (base={ibm_prev:.5f})")
     ax2.axhline(1.0, color="#64748b", linestyle="--", linewidth=1.3, label="Random baseline (1.0x)")
+    from decimal import Decimal, ROUND_HALF_UP
+
+    def _fmt_lift(val: float) -> str:
+        return f"{Decimal(str(val)).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)}x"
+
     ymax = max(max(ps_lift), max(ibm_lift), 2.0) * 1.42
     for bars in (b3, b4):
         for bar in bars:
             h = bar.get_height()
-            ax2.text(bar.get_x() + bar.get_width() / 2, h + ymax * 0.02, f"{h:.1f}x", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+            ax2.text(bar.get_x() + bar.get_width() / 2, h + ymax * 0.02, _fmt_lift(h), ha="center", va="bottom", fontsize=8.5, fontweight="bold")
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels)
     ax2.set_ylabel("PR-AUC Lift vs. Random Baseline (x)")
