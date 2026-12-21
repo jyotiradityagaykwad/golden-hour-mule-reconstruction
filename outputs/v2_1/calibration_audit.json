@@ -1,0 +1,44 @@
+{
+  "version": "v2.1.0",
+  "disclaimer": "Macro-level calibration only; zero real account-level microdata.",
+  "npci_reference": {
+    "source": "NPCI UPI Product Statistics (Apr\u2013Nov 2026); PIB FY 2025\u201326 summary",
+    "monthly_avg_ticket_inr": {
+      "2026-04": 1299.06,
+      "2026-05": 1288.87,
+      "2026-06": 1273.17,
+      "2026-07": 1262.93,
+      "2026-08": 1216.84,
+      "2026-09": 1220.44,
+      "2026-10": 1238.06,
+      "2026-11": 1259.53
+    },
+    "mean_avg_ticket_inr": 1257.36
+  },
+  "simulated_check": {
+    "seed": 42,
+    "n_samples": 100000,
+    "p2m_volume_share": 0.6188,
+    "p2m_mean_inr": 405.52,
+    "p2m_median_inr": 256.79,
+    "p2p_mean_inr": 2648.5,
+    "p2p_median_inr": 941.04,
+    "blended_mean_inr": 1260.66,
+    "blended_median_inr": 409.12,
+    "overnight_00_05_share": 0.049,
+    "evening_18_21_share": 0.2749
+  },
+  "reporting_delay_minutes": {
+    "p10": 13.2,
+    "p25": 25.3,
+    "p50": 51.5,
+    "p75": 105.7,
+    "p90": 198.7,
+    "within_60m_frac": 0.5582,
+    "within_180m_frac": 0.8827
+  },
+  "analyst_review_delay_minutes": {
+    "p50": 4.3,
+    "p90": 10.6
+  }
+}

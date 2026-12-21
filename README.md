@@ -37,6 +37,16 @@ python src/plot_external.py
 
 ---
 
+## Active Development Roadmap (`v2.1.0` → `v3.0.0` IEEE Upgrade)
+
+- **Day 1 (`v2.1.0` — done):** Macro-calibrated NPCI/MHA/I4C diurnal, ticket-size, and Golden-Hour reporting-delay module (`src/calibration.py`, `tests/test_calibration.py`, `outputs/v2_1/calibration_audit.json`).
+- **Day 2 (`v2.2.0`):** Larger/full PaySim & IBM AML runs + CPU per-transaction latency benchmark.
+- **Day 3 (`v2.3.0`):** Ed25519 digital signature + standalone verifier + regenerated v3 DFIR case brief.
+- **Day 4 (`v2.4.0`):** Offline Streamlit live replay dashboard (*Delayed Blanket Freeze* vs. *Smart Freeze* + live ₹0.01 tamper button).
+- **Day 5–6 (`v3.0.0`):** Polish + 5–6 page IEEE submission (`15–20` verified refs) + Zenodo concept-DOI update.
+
+---
+
 ## Key Verified Results (Revision v2 — Strict Timestamp Batching, 5 Seeds)
 
 - **Standard Test (`outputs/v2/summary_v2.md`):**
