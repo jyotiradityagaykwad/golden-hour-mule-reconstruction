@@ -7,6 +7,12 @@
 \usepackage{url}
 \usepackage{hyperref}
 
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{2pt}
+
 \begin{document}
 
 \title{Golden-Hour Mule Reconstruction: A Hardened Leakage-Controlled Rolling Graph-Temporal Benchmark and Signed Smart-Freeze Framework for Instant-Payment Fraud}
@@ -82,7 +88,8 @@ Removing the \texttt{EXT\_*} zero-traffic shortcut and adding slower layering/sp
 \centering
 \caption{Hardened \texttt{v2.5.0} 4-Way Feature Ablation (10 Seeds \texttt{42}--\texttt{51}, Mean $\pm$ Std [95\% CI]).}
 \label{tab:v25_ablation}
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{2.8pt}
+\footnotesize
 \begin{tabular}{lccc}
 \toprule
 Model & PR-AUC [95\% CI] & ROC-AUC & Rec@0.1\% \\
@@ -99,7 +106,7 @@ RF\_Full & 0.786$\pm$0.036 [0.765, 0.807] & 0.994 & 0.392 \\
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.90\columnwidth]{../outputs/v2_5/figures/fig9_v25_4way_ablation.pdf}
+\includegraphics[width=0.80\columnwidth]{../outputs/v2_5/figures/fig9_v25_4way_ablation.pdf}
 \caption{Hardened \texttt{v2.5.0} 10-seed PR-AUC with $95\%$ bootstrap CIs: (a)~4-way feature ablation and (b)~strict no-cashout-edge retrain.}
 \label{fig:ablation_v25}
 \end{figure}
@@ -108,7 +115,8 @@ RF\_Full & 0.786$\pm$0.036 [0.765, 0.807] & 0.994 & 0.392 \\
 \centering
 \caption{Strict No-Cashout-Edge Retrain (\texttt{is\_cashout==1} Dropped Everywhere, 10 Seeds).}
 \label{tab:v25_nocash}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.2pt}
+\footnotesize
 \begin{tabular}{lccc}
 \toprule
 Model & PR-AUC [95\% CI] & ROC-AUC & Rec@0.1\% \\
@@ -129,7 +137,8 @@ Standalone 5-seed Innocent-Sink Guard auditing from \texttt{v2.0.0} further docu
 \centering
 \caption{Fair Same-Timing Policies @ $0.1\%$ Val FPR vs.\ Delayed Blanket (\texttt{v2.5.0}, 10 Seeds).}
 \label{tab:policy_v25}
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{2.4pt}
+\footnotesize
 \begin{tabular}{lccccc}
 \toprule
 Policy & Saved \% & Sinks Frz & Prec. & FA/day & INR Held/d \\
@@ -147,7 +156,7 @@ Blanket (180\,m) & 26.99 & 100.0\% & --- & --- & --- \\
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.90\columnwidth]{../outputs/v2_5/figures/fig10_v25_fair_policy.pdf}
+\includegraphics[width=0.80\columnwidth]{../outputs/v2_5/figures/fig10_v25_fair_policy.pdf}
 \caption{Fair same-timing real-time policies (@ $0.1\%$ validation FPR) versus delayed post-complaint blanket freezes (\texttt{v2.5.0}, 10 seeds).}
 \label{fig:policy_v25}
 \end{figure}
@@ -157,7 +166,7 @@ Simulating partial cross-bank visibility loss (seeds \texttt{42}--\texttt{44}, F
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.86\columnwidth]{../outputs/v2_5/figures/fig11_v25_xbank_sensitivity.pdf}
+\includegraphics[width=0.76\columnwidth]{../outputs/v2_5/figures/fig11_v25_xbank_sensitivity.pdf}
 \caption{Cross-bank blind-silo visibility sensitivity for \texttt{HGB\_Full} (seeds \texttt{42}--\texttt{44}, \texttt{v2.5.0}).}
 \label{fig:xbank}
 \end{figure}
@@ -201,7 +210,7 @@ Fast-Only & Slow (1--4\,h) & 0.430$\pm$0.030 & Rec 0.202 \\
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.88\columnwidth]{../outputs/v2/figures/fig7_v2_loto_generalization.pdf}
+\includegraphics[width=0.78\columnwidth]{../outputs/v2/figures/fig7_v2_loto_generalization.pdf}
 \caption{Archived 5-seed Leave-One-Fraud-Type-Out (LOTO) generalization across unseen typologies (\texttt{v2.0.0}, \texttt{HGB\_Full}, mean $\pm$ std).}
 \label{fig:loto}
 \end{figure}
@@ -217,7 +226,8 @@ To test transfer beyond our synthetic generator without redistributing third-par
 \centering
 \caption{Expanded External Validation ($1.5$\,M-Row Slices, Whole-Timestamp-Boundary Split).}
 \label{tab:ext15}
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.6pt}
+\footnotesize
 \begin{tabular}{llcccc}
 \toprule
 Dataset & Model & ROC-AUC & PR-AUC & Lift & Rec@0.1\% \\
@@ -248,6 +258,8 @@ Measured on Python~3.11.9 with $12$ logical CPUs (\texttt{outputs/v2\_2/latency\
 We presented \textbf{Golden-Hour Mule Reconstruction (v3.3)}, addressing concrete cryptographic, simulator-shortcut, evaluation-fairness, and reproducibility issues identified during automated AI-assisted code audits. Hardening the simulator, dropping cash-out edges from training and testing, equalizing policy timing (and openly noting where a $15$\,min blanket beats Smart 3-Role on gross value saved at $100\%$ sink-freeze cost), auditing cross-bank blind silos and hop-delay shifts, comparing tree and neural baselines, verifying external $1.5$\,M-row slices, and fixing RFC~6962 Ed25519 key pinning and ephemeral demo signing yield a transparent, reproducible benchmark ready for independent human peer review.
 
 \begin{thebibliography}{16}
+\setlength{\itemsep}{0.5pt}
+\setlength{\parskip}{0pt}
 \bibitem{paysim2016} E.~A. Lopez-Rojas, A.~Elmir, and S.~Axelsson, ``PaySim: A financial mobile money simulator for fraud detection,'' in \emph{Proc. 28th Eur. Modeling Simulation Symp. (EMSS)}, Larnaca, Cyprus, 2016.
 \bibitem{amlsim2018} M.~Weber, J.~Chen, T.~Suzumura, A.~Pareja, T.~Ma, H.~Kanezashi, T.~Kaler, C.~E. Leiserson, and T.~B. Schardl, ``Scalable graph learning for anti-money laundering: A first look,'' \emph{arXiv:1812.00076}, 2018.
 \bibitem{altman2023aml} E.~Altman et al., ``Realistic synthetic financial transactions for anti-money laundering models,'' in \emph{NeurIPS Datasets and Benchmarks Track}, vol.~36, 2023, doi:10.52202/075280-1300.
