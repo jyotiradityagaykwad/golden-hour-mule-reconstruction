@@ -1,0 +1,46 @@
+{
+  "split": {
+    "method": "chronological_timestamp_boundary",
+    "train_n": 900591,
+    "train_pos": 498,
+    "train_ts_min": 0,
+    "train_ts_max": 147600,
+    "train_unique_ts": 42,
+    "val_n": 224459,
+    "val_pos": 994,
+    "val_ts_min": 151200,
+    "val_ts_max": 464400,
+    "val_unique_ts": 88,
+    "test_n": 374950,
+    "test_pos": 116,
+    "test_ts_min": 468000,
+    "test_ts_max": 511200,
+    "test_unique_ts": 13,
+    "test_prevalence": 0.000309
+  },
+  "models": {
+    "HGB_Flat": {
+      "roc_auc": 0.8334,
+      "pr_auc": 0.0091,
+      "pr_auc_lift_vs_prevalence": 29.5,
+      "recall_at_01pct_fpr": 0.0,
+      "recall_at_05pct_fpr": 0.2414
+    },
+    "HGB_Full": {
+      "roc_auc": 0.883,
+      "pr_auc": 0.0479,
+      "pr_auc_lift_vs_prevalence": 154.69,
+      "recall_at_01pct_fpr": 0.1121,
+      "recall_at_05pct_fpr": 0.2155
+    },
+    "RF_Full": {
+      "roc_auc": 0.8778,
+      "pr_auc": 0.0631,
+      "pr_auc_lift_vs_prevalence": 203.8,
+      "recall_at_01pct_fpr": 0.1121,
+      "recall_at_05pct_fpr": 0.2155
+    }
+  },
+  "dataset": "paysim",
+  "source_path": "data\\external\\PS_20174392719_1491204439457_log_1500k.csv"
+}

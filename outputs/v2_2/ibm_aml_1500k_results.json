@@ -1,0 +1,46 @@
+{
+  "split": {
+    "method": "chronological_timestamp_boundary",
+    "train_n": 899727,
+    "train_pos": 237,
+    "train_ts_min": 1661990400,
+    "train_ts_max": 1662053700,
+    "train_unique_ts": 1056,
+    "val_n": 225237,
+    "val_pos": 89,
+    "val_ts_min": 1662053760,
+    "val_ts_max": 1662077340,
+    "val_unique_ts": 394,
+    "test_n": 375036,
+    "test_pos": 559,
+    "test_ts_min": 1662077400,
+    "test_ts_max": 1662743640,
+    "test_unique_ts": 1077,
+    "test_prevalence": 0.001491
+  },
+  "models": {
+    "HGB_Flat": {
+      "roc_auc": 0.7024,
+      "pr_auc": 0.0149,
+      "pr_auc_lift_vs_prevalence": 10.03,
+      "recall_at_01pct_fpr": 0.3059,
+      "recall_at_05pct_fpr": 0.4132
+    },
+    "HGB_Full": {
+      "roc_auc": 0.8857,
+      "pr_auc": 0.0087,
+      "pr_auc_lift_vs_prevalence": 5.85,
+      "recall_at_01pct_fpr": 0.0179,
+      "recall_at_05pct_fpr": 0.0322
+    },
+    "RF_Full": {
+      "roc_auc": 0.8825,
+      "pr_auc": 0.0081,
+      "pr_auc_lift_vs_prevalence": 5.43,
+      "recall_at_01pct_fpr": 0.0107,
+      "recall_at_05pct_fpr": 0.0304
+    }
+  },
+  "dataset": "ibm_aml",
+  "source_path": "data\\external\\HI-Small_Trans_1500k.csv"
+}
