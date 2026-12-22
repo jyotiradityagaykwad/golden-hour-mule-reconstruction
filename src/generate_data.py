@@ -95,7 +95,10 @@ def build_accounts(cfg: SimConfig, rng: np.random.Generator) -> pd.DataFrame:
 
 
 def _generate_background_traffic(
-    accounts: pd.DataFrame, cfg: SimConfig, rng: np.random.Generator
+    accounts: pd.DataFrame,
+    cfg: SimConfig,
+    rng: np.random.Generator,
+    cashout_bg_traffic: bool = False,
 ) -> Tuple[List[dict], set]:
     txs: List[dict] = []
     users = accounts[accounts["archetype"] == "user"]["account_id"].to_numpy()
@@ -103,6 +106,7 @@ def _generate_background_traffic(
     merchants = accounts[accounts["archetype"] == "merchant"]["account_id"].to_numpy()
     freelancers = accounts[accounts["archetype"] == "freelancer"]["account_id"].to_numpy()
     organizers = accounts[accounts["archetype"] == "organizer"]["account_id"].to_numpy()
+    cashouts = accounts[accounts["archetype"] == "cashout_exit"]["account_id"].to_numpy()
     bank_map = dict(zip(accounts["account_id"], accounts["bank_id"]))
     all_payers = np.concatenate([users, students, freelancers, organizers])
 
@@ -226,6 +230,26 @@ def _generate_background_traffic(
                 emit(f_acc, str(v), inflow * float(rng.uniform(0.15, 0.30)),
                      t_in + int(rng.integers(60, 2400)), channel="UPI_P2P", scenario="benign_freelance_split")
 
+        # 6. Legitimate settlement / wallet-topup / exchange-ramp traffic for EXT_* accounts (v2.5.0)
+        # Eliminates the zero-history shortcut where EXT_* exits had zero benign traffic.
+        if cashout_bg_traffic and len(cashouts) > 0:
+            n_ext_tx = int(rng.integers(max(40, len(cashouts) * 2), max(60, len(cashouts) * 4)))
+            for _ in range(n_ext_tx):
+                src = str(rng.choice(np.concatenate([all_payers, merchants[:25]])))
+                ext_acc = str(rng.choice(cashouts))
+                t_ext = day_start + int(rng.integers(0, DAY_SEC))
+                if rng.random() < 0.25:
+                    amt_ext = float(rng.uniform(12000, 120000))
+                else:
+                    amt_ext = float(rng.lognormal(mean=7.4, sigma=1.1))
+                    amt_ext = min(amt_ext, 95000.0)
+                emit(src, ext_acc, amt_ext, t_ext, channel="UPI_P2P", scenario="benign_settlement_in")
+                # Occasional legitimate return/withdrawal settlement back to normal ecosystem
+                if rng.random() < 0.35:
+                    dst_ret = str(rng.choice(np.concatenate([users[:120], freelancers[:40], merchants[:30]])))
+                    emit(ext_acc, dst_ret, amt_ext * float(rng.uniform(0.3, 0.95)),
+                         t_ext + int(rng.integers(300, 14400)), channel="UPI_P2P", scenario="benign_settlement_out")
+
     return txs, regular_edges
 
 
@@ -238,6 +262,7 @@ def _inject_fraud_cases(
     adaptive_stealth: bool = False,
     start_tx_idx: int = 900000,
     case_prefix: str = "CASE",
+    harder_overlap: bool = False,
 ) -> Tuple[List[dict], Dict[str, dict]]:
     """
     Inject 5 realistic Indian APP / mule typologies.
@@ -293,20 +318,26 @@ def _inject_fraud_cases(
         t0 = BASE_EPOCH + (day - 1) * DAY_SEC + int(rng.integers(9 * 3600, 20 * 3600))
 
         # Adaptive stealth attackers delay splits, smurf smaller chunks, and mix cover spends
+        slow_layering = harder_overlap and (rng.random() < 0.30)
         if adaptive_stealth:
             hop_delay = lambda: int(rng.integers(1800, 5400))  # 30-90 min slower dwell
             fanout_k = int(rng.integers(6, 10))
             cover_spend = True
+        elif slow_layering:
+            # v2.5.0 slow-layering evasion: 1-4 hour dwell times overlapping benign salary/freelance splits
+            hop_delay = lambda: int(rng.integers(3600, 14400))
+            fanout_k = int(rng.integers(3, 7))
+            cover_spend = rng.random() < 0.70
         else:
             hop_delay = lambda: int(rng.integers(25, 240))     # 25s-4min fast Golden-Hour layering
             fanout_k = int(rng.integers(3, 6))
             cover_spend = rng.random() < 0.55
 
         # Pick distinct mule relays & optional innocent merchant sink
-        # Mix 35% regular user accounts into mule pool on adaptive attacks to break dormant-only heuristics
+        # Mix regular user accounts into mule pool on adaptive attacks (and 30% of hardened std cases)
         n_relays_needed = 1 + fanout_k + 2
-        if adaptive_stealth and rng.random() < 0.50:
-            candidate_mules = np.concatenate([mules_pool, users[:80]])
+        if (adaptive_stealth and rng.random() < 0.50) or (harder_overlap and rng.random() < 0.35):
+            candidate_mules = np.concatenate([mules_pool, users[:120], freelancers_or_students := accounts[accounts["archetype"] == "student"]["account_id"].to_numpy()[:40]])
         else:
             candidate_mules = mules_pool
         chosen_mules = [str(m) for m in rng.choice(candidate_mules, size=n_relays_needed, replace=False)]
@@ -315,6 +346,12 @@ def _inject_fraud_cases(
         l1 = chosen_mules[0]
         l2_list = chosen_mules[1 : 1 + fanout_k]
         l3_exit = str(rng.choice(cashouts))
+
+        def pick_exit() -> str:
+            # v2.5.0 split cash-outs across multiple exits when harder_overlap is enabled
+            if harder_overlap and rng.random() < 0.50:
+                return str(rng.choice(cashouts))
+            return l3_exit
 
         innocent_sinks = []
         relay_mules = [l1]
@@ -336,7 +373,7 @@ def _inject_fraud_cases(
                 relay_mules.append(m2)
                 # Cash-out hop (ATM / Crypto P2P)
                 c_t = cur_t + (int(rng.integers(1200, 4200)) if adaptive_stealth else int(rng.integers(180, 900)))
-                emit(m2, l3_exit, per_hop * jitter * 0.95, c_t, "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
+                emit(m2, pick_exit(), per_hop * jitter * 0.95, c_t, "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
 
         elif typo == "task_scam":
             # Escalating micro-deposits -> big trap -> sweep out
@@ -356,7 +393,7 @@ def _inject_fraud_cases(
                 part = total / min(4, len(l2_list))
                 emit(l1, m2, part, cur_t, "UPI_P2P", typo, cid, 2, 2, 2)
                 relay_mules.append(m2)
-                emit(m2, l3_exit, part * 0.94, cur_t + int(rng.integers(240, 1500)), "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
+                emit(m2, pick_exit(), part * 0.94, cur_t + int(rng.integers(240, 1500)), "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
 
         elif typo == "mule_smurfing":
             # Multiple victims feed 1 hub -> rapid multi-bank fan-out
@@ -377,7 +414,7 @@ def _inject_fraud_cases(
                 cur_t += hop_delay()
                 emit(l1, m2, part * float(rng.uniform(0.90, 1.08)), cur_t, "UPI_P2P", typo, cid, 2, 2, 2)
                 relay_mules.append(m2)
-                emit(m2, l3_exit, part * 0.92, cur_t + int(rng.integers(200, 1200)), "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
+                emit(m2, pick_exit(), part * 0.92, cur_t + int(rng.integers(200, 1200)), "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
 
         elif typo == "wrong_transfer_trap":
             # Innocent normal user receives unsolicited transfer and forwards it to mule!
@@ -395,7 +432,7 @@ def _inject_fraud_cases(
                 t1 += hop_delay()
                 emit(l1, m2, rem / 3, t1, "UPI_P2P", typo, cid, 2, 2, 2)
                 relay_mules.append(m2)
-                emit(m2, l3_exit, (rem / 3) * 0.95, t1 + int(rng.integers(220, 1400)), "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
+                emit(m2, pick_exit(), (rem / 3) * 0.95, t1 + int(rng.integers(220, 1400)), "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
 
         else:  # qr_diversion
             # Lookalike QR receives many victim pings -> sweeps out immediately (unlike real shop!)
@@ -415,7 +452,7 @@ def _inject_fraud_cases(
                 cur_t += hop_delay()
                 emit(l1, m2, total / 3, cur_t, "UPI_P2P", typo, cid, 2, 2, 2)
                 relay_mules.append(m2)
-                emit(m2, l3_exit, (total / 3) * 0.96, cur_t + int(rng.integers(180, 900)), "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
+                emit(m2, pick_exit(), (total / 3) * 0.96, cur_t + int(rng.integers(180, 900)), "CRYPTO_ATM_EXIT", typo, cid, 2, 2, 3, is_cashout=1)
 
         case_meta[cid] = {
             "typology": typo,
