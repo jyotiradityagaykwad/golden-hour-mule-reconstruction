@@ -41,7 +41,7 @@ python src/plot_external.py
 
 - **Day 1 (`v2.1.0` — done):** Macro-calibrated NPCI/MHA/I4C diurnal, ticket-size, and Golden-Hour reporting-delay module (`src/calibration.py`, `tests/test_calibration.py`, `outputs/v2_1/calibration_audit.json`).
 - **Day 2 (`v2.2.0` — done):** Expanded **3,000,000-row** external validation (`1.5M` PaySim + `1.5M` IBM AML `HI-Small`) + CPU inference/export latency benchmark (`src/latency_bench.py`, `tests/test_latency.py`, `outputs/v2_2/`).
-- **Day 3 (`v2.3.0`):** Ed25519 digital signature + standalone verifier + regenerated v3 DFIR case brief.
+- **Day 3 (`v2.3.0` — done):** **Ed25519-signed Merkle Tree** + **selective-disclosure single-record inclusion proofs** + regenerated v3 DFIR brief (`src/merkle_signer.py`, `tests/test_merkle_signer.py`, `outputs/v2_3/`).
 - **Day 4 (`v2.4.0`):** Offline Streamlit live replay dashboard (*Delayed Blanket Freeze* vs. *Smart Freeze* + live ₹0.01 tamper button).
 - **Day 5–6 (`v3.0.0`):** Polish + 5–6 page IEEE submission (`15–20` verified refs) + Zenodo concept-DOI update.
 

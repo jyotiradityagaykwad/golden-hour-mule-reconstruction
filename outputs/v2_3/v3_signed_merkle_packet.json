@@ -1,0 +1,56 @@
+{
+  "schema": "GHMR-MERKLE-ED25519-V1",
+  "signer_label": "ghmr-v2.3-synthetic-demo-key (NOT production)",
+  "signer_ed25519_pubkey_hex": "2e07df7d19701ef6812aef84ae0c831991b04bef150793022b9ea1e73648202f",
+  "issued_utc": "2026-12-22T00:00:00Z",
+  "batch_n_records": 256,
+  "merkle_root_sha256": "96168eb910c2f51a3ab137c977ebd034ccbc445a6596048c1a495c50817d570b",
+  "root_signature_ed25519_hex": "6f689f5779a478cde58e6d23e39aa56404d80a95072070e66e915a88005112e67ab78bf15a1c31c7ffa8fa50beaec28cbd587794eb8f150402f1265b7299d302",
+  "disclosed_record_index": 100,
+  "disclosed_record": {
+    "tx_id": "TX00000975",
+    "timestamp": 1767252388,
+    "src": "USR_0206",
+    "dst": "MRC_0090",
+    "src_bank": "BANK_F",
+    "dst_bank": "BANK_A",
+    "amount_inr": 132.88,
+    "is_fraud_edge_label": 0
+  },
+  "inclusion_proof": [
+    {
+      "position": "right",
+      "hash": "9bf158f641d8dda5436ba070ae89735beb3d161e4392184e906cf7a41f536ec7"
+    },
+    {
+      "position": "right",
+      "hash": "62ba0918c65e5db4bb0e109e38fa885f0a5a23df210dc65d3290bd9d84e82300"
+    },
+    {
+      "position": "left",
+      "hash": "3acf2e81a351bd1979f75d7ccdd129c244e7369a59d013034ed1be32a65c53a4"
+    },
+    {
+      "position": "right",
+      "hash": "285191ddfb553fa8de3b2975eb67798817529be84b1def44002d6dbe739cbe44"
+    },
+    {
+      "position": "right",
+      "hash": "2527aef7f19c737cd4669e89086b0f0720ca057fad047aed1fee320be684830d"
+    },
+    {
+      "position": "left",
+      "hash": "76f7bf1b4f57bf24e3b8ac3f01d1650047f1a25ceefdbadec7571a520e40d83e"
+    },
+    {
+      "position": "left",
+      "hash": "7fb3c7224c7ad30883807296661a23ccac672411170859995acbe6a83943d092"
+    },
+    {
+      "position": "right",
+      "hash": "4061588b64f26b3cdd28bbed0b2bebb8c4b9afbbc8bbc2281a76454ee73b62f2"
+    }
+  ],
+  "undisclosed_records_count": 255,
+  "scope_note": "Cryptographic origin authentication + selective-disclosure inclusion proof. Does not include an external RFC-3161 trusted timestamp or standalone legal court certification."
+}
