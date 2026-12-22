@@ -1,0 +1,74 @@
+{
+  "hide_0pct_other_banks": {
+    "n_test_bank_a_exact": [
+      9127,
+      7773,
+      7253
+    ],
+    "base_rate_pct_exact": [
+      1.3257,
+      0.476,
+      1.3374
+    ],
+    "pr_auc": {
+      "mean": 0.8842,
+      "std": 0.0246,
+      "ci95_lo": 0.864,
+      "ci95_hi": 0.9116
+    },
+    "roc_auc": {
+      "mean": 0.9966,
+      "std": 0.0019,
+      "ci95_lo": 0.9951,
+      "ci95_hi": 0.9988
+    }
+  },
+  "hide_30pct_other_banks": {
+    "n_test_bank_a_exact": [
+      9127,
+      7773,
+      7253
+    ],
+    "base_rate_pct_exact": [
+      1.3257,
+      0.476,
+      1.3374
+    ],
+    "pr_auc": {
+      "mean": 0.8344,
+      "std": 0.0062,
+      "ci95_lo": 0.8276,
+      "ci95_hi": 0.8397
+    },
+    "roc_auc": {
+      "mean": 0.9949,
+      "std": 0.0021,
+      "ci95_lo": 0.9929,
+      "ci95_hi": 0.997
+    }
+  },
+  "hide_50pct_other_banks": {
+    "n_test_bank_a_exact": [
+      9127,
+      7773,
+      7253
+    ],
+    "base_rate_pct_exact": [
+      1.3257,
+      0.476,
+      1.3374
+    ],
+    "pr_auc": {
+      "mean": 0.7754,
+      "std": 0.0198,
+      "ci95_lo": 0.7601,
+      "ci95_hi": 0.7978
+    },
+    "roc_auc": {
+      "mean": 0.9941,
+      "std": 0.0029,
+      "ci95_lo": 0.9915,
+      "ci95_hi": 0.9971
+    }
+  }
+}

@@ -172,6 +172,7 @@ def extract_temporal_edge_features(df_tx: pd.DataFrame, df_accounts: pd.DataFram
 
             out_1h_list = list(out_1h[src])
             uniq_out_1h = len({x[1] for x in out_1h_list} | {dst})
+            # Uses strictly < t committed edge_count (<=1 counts first-ever prior edge as unseen)
             unseen_out_1h = sum(1 for x in out_1h_list if edge_count[(src, x[1])] <= 1) + (0 if seen_before else 1)
             unseen_out_ratio_1h = unseen_out_1h / (len(out_1h_list) + 1.0)
             uniq_out_24h = len({x[1] for x in out_24h[src]} | {dst})

@@ -75,6 +75,9 @@ def load_ibm_aml(path: Path, max_rows: int | None = 250000) -> Tuple[pd.DataFram
     """Convert IBM AML (NeurIPS 2023) CSV into the canonical (accounts, transactions) schema."""
     df = pd.read_csv(path, nrows=max_rows)
     dt = pd.to_datetime(df["Timestamp"], utc=True, errors="coerce")
+    if dt.isna().any():
+        bad_n = int(dt.isna().sum())
+        raise ValueError(f"IBM AML input contains {bad_n} malformed/unparseable Timestamp row(s).")
     ts = (dt.astype("int64") // 10**9).to_numpy()
     t_min = int(np.min(ts))
     day = ((ts - t_min) // 86400) + 1

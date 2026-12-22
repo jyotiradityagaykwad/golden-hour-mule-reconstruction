@@ -236,6 +236,20 @@ class TestLeakageAndIntegrity(unittest.TestCase):
             self.assertIn("roc_auc", res_i["models"]["RF_Full"])
             self.assertEqual(res_i["split"]["method"], "chronological_timestamp_boundary")
 
+    def test_ibm_aml_rejects_malformed_timestamp(self):
+        import tempfile
+        from src.external_eval import load_ibm_aml
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_csv = Path(tmp) / "bad_ibm.csv"
+            bad_csv.write_text(
+                "Timestamp,From Bank,Account,To Bank,Account.1,Amount Received,Receiving Currency,Amount Paid,Payment Currency,Payment Format,Is Laundering\n"
+                "NOT_A_DATE,10,A1,20,B1,500,USD,500,USD,ACH,0\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                load_ibm_aml(bad_csv, max_rows=None)
+
 
 if __name__ == "__main__":
     unittest.main()

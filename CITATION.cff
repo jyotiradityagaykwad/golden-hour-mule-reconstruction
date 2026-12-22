@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this benchmark or code, please cite it as below. Note that the Zenodo archive is a non-peer-reviewed preprint."
 title: "Golden-Hour Mule Reconstruction: A Hardened Leakage-Controlled Rolling Graph-Temporal Benchmark and Signed Smart-Freeze Framework for Instant-Payment Fraud"
-version: 3.2.0
+version: 3.3.0
 date-released: 2026-12-22
 authors:
   - family-names: "Gaykwad"

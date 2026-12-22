@@ -72,6 +72,16 @@ def _audit_path(m: int, leaf_hashes: List[bytes]) -> List[Dict[str, str]]:
     return _audit_path(m - k, leaf_hashes[k:]) + [{"position": "left", "hash": _mth(leaf_hashes[:k]).hex()}]
 
 
+def _expected_rfc6962_directions(m: int, n: int) -> List[str]:
+    """Return the UNIQUE bottom-up sibling direction list for leaf `m` in tree size `n`."""
+    if n == 1:
+        return []
+    k = _largest_power_of_2_less_than(n)
+    if m < k:
+        return _expected_rfc6962_directions(m, k) + ["right"]
+    return _expected_rfc6962_directions(m - k, n - k) + ["left"]
+
+
 def compute_merkle_root(leaves: List[dict]) -> str:
     if not leaves:
         raise ValueError("Cannot build a Merkle tree from zero leaves.")
@@ -161,13 +171,16 @@ def sign_batch_merkle(
 def verify_signed_packet(packet: dict, trusted_pubkey_hex: str) -> Dict[str, object]:
     """
     Independently verify Ed25519 root signature AGAINST AN EXTERNAL `trusted_pubkey_hex`
-    (never trusting any public key inside `packet`), plus the RFC 6962 inclusion proof.
+    (never trusting any public key inside `packet`), RFC 6962 inclusion proof, AND
+    exact binding between `disclosed_record_index`, `batch_n_records`, and the unique
+    RFC 6962 left/right audit path (blocks index spoofing and truncated/extra proof steps).
     """
     if not trusted_pubkey_hex or not isinstance(trusted_pubkey_hex, str):
         return {
             "valid": False,
             "signature_valid": False,
             "inclusion_proof_valid": False,
+            "index_path_valid": False,
             "error": "An external trusted_pubkey_hex is required; packet-embedded keys are never trusted.",
         }
     try:
@@ -176,9 +189,14 @@ def verify_signed_packet(packet: dict, trusted_pubkey_hex: str) -> Dict[str, obj
             raise ValueError("Ed25519 public key must be 32 raw bytes (64 hex chars).")
         pub = Ed25519PublicKey.from_public_bytes(trusted_bytes)
         sig = bytes.fromhex(packet["root_signature_ed25519_hex"])
-        n_records = int(packet["batch_n_records"])
-        if n_records < 1:
-            raise ValueError("batch_n_records must be >= 1.")
+        raw_n = packet["batch_n_records"]
+        raw_idx = packet["disclosed_record_index"]
+        if isinstance(raw_n, bool) or not isinstance(raw_n, int) or raw_n < 1:
+            raise ValueError("batch_n_records must be a positive integer.")
+        if isinstance(raw_idx, bool) or not isinstance(raw_idx, int) or not (0 <= raw_idx < raw_n):
+            raise ValueError("disclosed_record_index must be an integer in [0, batch_n_records).")
+        n_records = raw_n
+        rec_index = raw_idx
 
         # If packet includes an informational claimed key, flag mismatch explicitly too.
         claimed = str(packet.get("claimed_signer_pubkey_hex", "")).lower()
@@ -196,22 +214,38 @@ def verify_signed_packet(packet: dict, trusted_pubkey_hex: str) -> Dict[str, obj
         except InvalidSignature:
             sig_ok = False
 
+        proof = packet["inclusion_proof"]
+        expected_dirs = _expected_rfc6962_directions(rec_index, n_records)
+        index_path_ok = (
+            isinstance(proof, list)
+            and len(proof) == len(expected_dirs)
+            and [step.get("position") for step in proof if isinstance(step, dict)] == expected_dirs
+        )
+
         inc_ok = verify_inclusion_proof(
             packet["disclosed_record"],
-            packet["inclusion_proof"],
+            proof,
             packet["merkle_root_sha256"],
         )
         return {
-            "valid": bool(sig_ok and inc_ok and key_matches_claim),
+            "valid": bool(sig_ok and inc_ok and index_path_ok and key_matches_claim),
             "signature_valid": sig_ok,
             "inclusion_proof_valid": inc_ok,
+            "index_path_valid": index_path_ok,
             "key_matches_claim": key_matches_claim,
             "batch_n_records": n_records,
-            "proof_steps": len(packet["inclusion_proof"]),
+            "disclosed_record_index": rec_index,
+            "proof_steps": len(proof) if isinstance(proof, list) else -1,
             "undisclosed_records_count": n_records - 1,
         }
     except (KeyError, ValueError, TypeError) as exc:
-        return {"valid": False, "signature_valid": False, "inclusion_proof_valid": False, "error": str(exc)}
+        return {
+            "valid": False,
+            "signature_valid": False,
+            "inclusion_proof_valid": False,
+            "index_path_valid": False,
+            "error": str(exc),
+        }
 
 
 def generate_v3_demo_artifact(

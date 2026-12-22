@@ -90,6 +90,44 @@ class TestMerkleSignerRFC6962(unittest.TestCase):
         bad_sib["inclusion_proof"][0]["hash"] = ("0" if s[0] != "0" else "1") + s[1:]
         self.assertFalse(verify_signed_packet(bad_sib, trusted_pubkey_hex=bank_pub_hex)["valid"])
 
+    def test_spoofed_disclosed_record_index_and_bad_types_rejected(self):
+        bank_priv = Ed25519PrivateKey.generate()
+        bank_pub_hex = bank_priv.public_key().public_bytes_raw().hex()
+        leaves = self._sample_leaves(16)
+        pkt = sign_batch_merkle(leaves, target_index=7, private_key=bank_priv)
+        self.assertTrue(verify_signed_packet(pkt, trusted_pubkey_hex=bank_pub_hex)["index_path_valid"])
+
+        # Spoofing disclosed_record_index from 7 -> 8 (same proof & valid root signature) -> REJECTED!
+        spoof_idx = copy.deepcopy(pkt)
+        spoof_idx["disclosed_record_index"] = 8
+        res_spoof = verify_signed_packet(spoof_idx, trusted_pubkey_hex=bank_pub_hex)
+        self.assertFalse(res_spoof["valid"])
+        self.assertFalse(res_spoof["index_path_valid"])
+
+        # Out-of-range index -> REJECTED
+        oob_idx = copy.deepcopy(pkt)
+        oob_idx["disclosed_record_index"] = 16
+        self.assertFalse(verify_signed_packet(oob_idx, trusted_pubkey_hex=bank_pub_hex)["valid"])
+
+        # Boolean masquerading as int -> REJECTED
+        bool_n = copy.deepcopy(pkt)
+        bool_n["batch_n_records"] = True
+        self.assertFalse(verify_signed_packet(bool_n, trusted_pubkey_hex=bank_pub_hex)["valid"])
+
+        # Truncated proof -> REJECTED
+        trunc = copy.deepcopy(pkt)
+        trunc["inclusion_proof"] = trunc["inclusion_proof"][:-1]
+        res_trunc = verify_signed_packet(trunc, trusted_pubkey_hex=bank_pub_hex)
+        self.assertFalse(res_trunc["valid"])
+        self.assertFalse(res_trunc["index_path_valid"])
+
+        # Single-leaf tree with non-empty proof -> REJECTED
+        one_pkt = sign_batch_merkle(self._sample_leaves(1), target_index=0, private_key=bank_priv)
+        self.assertTrue(verify_signed_packet(one_pkt, trusted_pubkey_hex=bank_pub_hex)["valid"])
+        one_bad = copy.deepcopy(one_pkt)
+        one_bad["inclusion_proof"] = [{"position": "right", "hash": "00" * 32}]
+        self.assertFalse(verify_signed_packet(one_bad, trusted_pubkey_hex=bank_pub_hex)["valid"])
+
 
 if __name__ == "__main__":
     unittest.main()

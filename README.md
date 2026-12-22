@@ -1,4 +1,4 @@
-# Golden-Hour Mule Reconstruction (`paper1_upi_mule` — `v3.2.0`)
+# Golden-Hour Mule Reconstruction (`paper1_upi_mule` — `v3.3.0`)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25459199.svg)](https://doi.org/10.5281/zenodo.25459199)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0004--2679--378X-green.svg)](https://orcid.org/0009-0004-2679-378X)
@@ -23,7 +23,7 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Formal unit & forgery tests (19/19: leakage isolation, exit masking, disjoint OOD, SHA-256 tamper, calibration, latency, RFC 6962 Ed25519 forgery, hardened simulator)
+# 1. Formal unit & forgery tests (21/21: leakage isolation, exit masking, disjoint OOD, SHA-256 tamper, calibration, latency, RFC 6962 Ed25519 forgery + index-path binding, IBM AML NaT guard, hardened simulator)
 python -m unittest discover -s tests -v
 
 # 2. Short end-to-end CI smoke benchmark (~5s on CPU)
@@ -77,7 +77,7 @@ streamlit run app.py
   - `HGB_Full Binary (Real-Time)`: **`80.42 ± 6.84%`** value saved | `56.65%` sinks frozen | prec `0.883` | `4.8` FA/day | `₹87,468`/day
   - **`HGB_Full Smart 3-Role (Real-Time)`:** **`73.80 ± 8.29%`** value saved (`-6.62 pp` value-saved trade-off vs. Binary) | **`0.45%`** sinks frozen | **`0.883`** prec | **`3.9`** FA/day | **`₹67,364`/day** wrongly held
   - **Delayed Blanket Trade-Off (Openly Reported):** Under `30%` slow layering, a `15 min` blanket freeze retains **`90.93 ± 6.25%`** gross exit value — **higher than Smart 3-Role's `73.80%`** — at the cost of freezing **`100.00%` of innocent sinks**. At `30/60/180 min`, blanket retention drops to `61.98% / 43.73% / 26.99%` while still freezing `100.00%` of innocent sinks.
-- **Cross-Bank Blind-Silo Sensitivity (seeds `42–44`):** `0%` hidden `0.867` → `30%` hidden `0.791` → `50%` hidden `0.701`.
+- **Cross-Bank Blind-Silo Sensitivity (fixed-test-set check, `outputs/v3_3/`, seeds `42–44`):** Holding `BANK_A`-visible test rows strictly identical (`[9127, 7773, 7253]`), hiding `0% / 30% / 50%` of *other banks'* history drops `HGB_Full` PR-AUC from **`0.884 → 0.834 → 0.775`** (original all-edge drop check in `outputs/v2_5/`: `0.867 → 0.791 → 0.701`).
 - **Additional Baselines (`outputs/v3_1/`, seeds `42–44`):** `MLP_Full (64–32)` `0.877 ± 0.024` (`Rec@0.1% = 0.749`) • `ExtraTrees_Full` `0.871 ± 0.014` (`0.668`) • `HGB_Full` `0.867 ± 0.055` (`0.671`) • `RF_Full` `0.778 ± 0.027` (`0.406`).
 - **Mixed-Delay Training Fix (`outputs/v3_2/`, seeds `42–44`):** Fast-only training collapses on slower dwell (`0.962 → 0.528 → 0.430` across `fast / 10–30m / 1–4h`); training on balanced mixed delays restores **`0.907 / 0.893 / 0.872`** PR-AUC (`Rec@0.1%`: `0.741 / 0.713 / 0.659`, **`+0.442`** PR-AUC on `1–4h` slow fraud).
 
@@ -95,7 +95,7 @@ streamlit run app.py
 paper1_upi_mule/
 ├── run_v2.py                  # Primary Revision v2 suite (5 seeds, OOD, 5-seed LOTO, sink-guard audit)
 ├── src/                       # Core modules (generate_data, features, eval_v2, external_eval, plot_external, explain, forensic_export, plots)
-├── tests/                     # Formal unit & forgery tests (19/19 passing via unittest / GitHub Actions CI)
+├── tests/                     # Formal unit & forgery tests (21/21 passing via unittest / GitHub Actions CI)
 ├── scripts/                   # External checksum verifier (download_external.py) & CI smoke benchmark (ci_smoke.py)
 ├── app.py                     # Offline Streamlit replay dashboard & live RFC 6962 forgery verifier
 ├── CITATION.cff               # GitHub citation metadata (ORCID + Zenodo concept DOI)

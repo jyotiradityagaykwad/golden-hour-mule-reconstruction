@@ -1,13 +1,13 @@
 # Outside Reviewer Quick-Verification Guide (10 Minutes)
 
-Thank you for reviewing **Golden-Hour Mule Reconstruction (`v3.2.0`)**. This guide helps ML researchers, fraud investigators, and DFIR practitioners inspect claims honestly in under 10 minutes.
+Thank you for reviewing **Golden-Hour Mule Reconstruction (`v3.3.0`)**. This guide helps ML researchers, fraud investigators, and DFIR practitioners inspect claims honestly in under 10 minutes.
 
 > **Scope Reminder:** Primary results are synthetic (`outputs/v2/` archived baseline; `outputs/v2_5/` hardened 10-seed benchmark). No confidential bank/UPI customer data are included. The Zenodo preprint (`10.5281/zenodo.25459198`) is **non-peer-reviewed**.
 
 ## 1. Automated Verification (~20 seconds)
 ```bash
 pip install -r requirements.txt
-python -m unittest discover -s tests -v    # Expect 19/19 passing (leakage, RFC 6962, Ed25519 forgery, EXT_* traffic)
+python -m unittest discover -s tests -v    # Expect 21/21 passing (leakage, RFC 6962 + index binding, Ed25519 forgery, IBM AML NaT guard, EXT_* traffic)
 python scripts/ci_smoke.py                 # ~5s end-to-end hardened pipeline + Ed25519 smoke test
 ```
 
