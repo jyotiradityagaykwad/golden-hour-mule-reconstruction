@@ -23,7 +23,7 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Formal unit tests (8/8: future & same-timestamp isolation, exit masking, disjoint OOD, SHA-256 tamper, CI bounds, boundary splits)
+# 1. Formal unit tests (17/17: leakage isolation, exit masking, disjoint OOD, SHA-256 tamper, calibration, latency, RFC 6962 Ed25519 forgery)
 python -m unittest discover -s tests -v
 
 # 2. Primary Revision v2 benchmark (5 seeds + shifted synthetic OOD + 5-seed LOTO + sink-guard audit)
@@ -41,9 +41,11 @@ python src/plot_external.py
 
 - **Day 1 (`v2.1.0` — done):** Macro-calibrated NPCI/MHA/I4C diurnal, ticket-size, and Golden-Hour reporting-delay module (`src/calibration.py`, `tests/test_calibration.py`, `outputs/v2_1/calibration_audit.json`).
 - **Day 2 (`v2.2.0` — done):** Expanded **3,000,000-row** external validation (`1.5M` PaySim + `1.5M` IBM AML `HI-Small`) + CPU inference/export latency benchmark (`src/latency_bench.py`, `tests/test_latency.py`, `outputs/v2_2/`).
-- **Day 3 (`v2.3.0` — done):** **Ed25519-signed Merkle Tree** + **selective-disclosure single-record inclusion proofs** + regenerated v3 DFIR brief (`src/merkle_signer.py`, `tests/test_merkle_signer.py`, `outputs/v2_3/`).
-- **Day 4 (`v2.4.0`):** Offline Streamlit live replay dashboard (*Delayed Blanket Freeze* vs. *Smart Freeze* + live ₹0.01 tamper button).
-- **Day 5–6 (`v3.0.0`):** Polish + 5–6 page IEEE submission (`15–20` verified refs) + Zenodo concept-DOI update.
+- **Day 3 (`v2.3.0` — done):** Ed25519-signed Merkle Tree + selective-disclosure single-record inclusion proofs + regenerated v3 DFIR brief (`src/merkle_signer.py`, `tests/test_merkle_signer.py`, `outputs/v2_3/`).
+- **Day 4 (`v2.4.0` — done):** Security & doc hardening from external review: required out-of-band trusted Ed25519 public key in verifier, true RFC 6962 Section 2.1 Merkle tree (zero duplicate-leaf padding), forgery regression tests, and synced README test counts (`17/17`).
+- **Day 5 (`v2.5.0`):** Simulator hardening (`EXT_*` cash-out background traffic + overlap/no-cashout ablation), 4-way feature ablation (`Flat` / `Flat+Temporal` / `Flat+Graph` / `Full`), fair same-timing real-time rule policy, precision / false-alerts-per-day / ₹-wrongly-held metrics, `10+` seeds, and `PARAMETER_PROVENANCE.md`.
+- **Day 6 (`v2.6.0`):** Offline Streamlit live replay dashboard (*Delayed Blanket* vs. *Real-Time Rule* vs. *Smart Freeze* + live tamper/re-sign forgery check), `scripts/download_external.py` (with SHA-256 checksums), and short end-to-end CI smoke benchmark.
+- **Day 7 (`v3.0.0`):** Expand `paper/main.tex` to 5–6 IEEE pages (`15–20` verified refs, Threats to Validity, full updated numbers), compile on Overleaf, publish new Zenodo version under concept DOI `10.5281/zenodo.25459198`, and seek outside peer feedback.
 
 ---
 
@@ -71,7 +73,7 @@ python src/plot_external.py
 paper1_upi_mule/
 ├── run_v2.py                  # Primary Revision v2 suite (5 seeds, OOD, 5-seed LOTO, sink-guard audit)
 ├── src/                       # Core modules (generate_data, features, eval_v2, external_eval, plot_external, explain, forensic_export, plots)
-├── tests/test_pipeline.py     # Formal unit tests (8/8 passing via unittest / GitHub Actions CI)
+├── tests/                     # Formal unit & forgery tests (17/17 passing via unittest / GitHub Actions CI)
 ├── .github/workflows/ci.yml   # Automated CI test workflow
 ├── data/external/README.md    # Provenance, checksums & license compliance for PaySim / IBM AML
 ├── outputs/v2/                # Verified Revision v2 JSON, summary Markdown & figures (fig6–fig8)

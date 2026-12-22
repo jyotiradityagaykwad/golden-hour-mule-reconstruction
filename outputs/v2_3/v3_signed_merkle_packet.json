@@ -1,11 +1,11 @@
 {
-  "schema": "GHMR-MERKLE-ED25519-V1",
-  "signer_label": "ghmr-v2.3-synthetic-demo-key (NOT production)",
-  "signer_ed25519_pubkey_hex": "2e07df7d19701ef6812aef84ae0c831991b04bef150793022b9ea1e73648202f",
+  "schema": "GHMR-RFC6962-ED25519-V2",
+  "signer_label": "ghmr-v2.4-synthetic-demo-key (NOT production)",
+  "claimed_signer_pubkey_hex": "346894219f462007aabf9d59465042482251a182bb2f987d015b897c0bed8ab3",
   "issued_utc": "2026-12-22T00:00:00Z",
   "batch_n_records": 256,
   "merkle_root_sha256": "96168eb910c2f51a3ab137c977ebd034ccbc445a6596048c1a495c50817d570b",
-  "root_signature_ed25519_hex": "6f689f5779a478cde58e6d23e39aa56404d80a95072070e66e915a88005112e67ab78bf15a1c31c7ffa8fa50beaec28cbd587794eb8f150402f1265b7299d302",
+  "root_signature_ed25519_hex": "5de427b78deb89e7d2f97a26ca330ed676de46e5114edf4202eb5f35fa9c70a115059bfb73af2179652f469c226c521843140e55c4dd216857f3aa8d2402270b",
   "disclosed_record_index": 100,
   "disclosed_record": {
     "tx_id": "TX00000975",
@@ -52,5 +52,5 @@
     }
   ],
   "undisclosed_records_count": 255,
-  "scope_note": "Cryptographic origin authentication + selective-disclosure inclusion proof. Does not include an external RFC-3161 trusted timestamp or standalone legal court certification."
+  "scope_note": "Cryptographic origin authentication against an externally pinned Ed25519 public key + RFC 6962 selective-disclosure inclusion proof. Does not include an external RFC-3161 trusted timestamp or standalone legal court certification."
 }

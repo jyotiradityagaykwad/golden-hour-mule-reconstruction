@@ -1,19 +1,20 @@
 """
-Ed25519-Signed Merkle Tree & Selective-Disclosure Forensic Verifier (v2.3.0)
+Ed25519-Signed RFC 6962 Merkle Tree & Selective-Disclosure Verifier (v2.4.0)
 ============================================================================
-Upgrades Paper #1's plain SHA-256 hash chain with:
-  1. Domain-separated SHA-256 Merkle Tree (RFC 6962-style 0x00 leaf / 0x01 node
-     prefixes to prevent second-preimage leaf-vs-node confusion attacks).
-  2. Ed25519 asymmetric digital signature over the canonical Merkle root + UTC
-     timestamp + schema version (binds the root to a verifiable signer key).
-  3. Selective-disclosure inclusion proofs: prove ONE flagged transaction belongs
-     to the signed batch WITHOUT revealing any other innocent customer records
-     (aligns with data-minimization goals under India's DPDP Act, 2023).
+Fixes two cryptographic defects identified in external review of v2.3.0:
+  1. External Trusted Key Pinning: `verify_signed_packet(packet, trusted_pubkey_hex=...)`
+     REQUIRES an out-of-band trusted Ed25519 public key. It never trusts a key
+     embedded inside an untrusted packet (blocks re-signing forgery attacks).
+  2. True RFC 6962 Merkle Tree Construction (Section 2.1): splits at `k`, the
+     largest power of 2 strictly less than `n`, with NO duplicate-leaf padding.
+     Guarantees `MTH([a, b, c]) != MTH([a, b, c, c])` and uses 0x00 leaf / 0x01
+     internal-node domain separation against second-preimage confusion attacks.
 
 IMPORTANT HONEST SCOPE NOTE:
-  Provides cryptographic origin authentication, tamper-evidence, and single-record
-  selective disclosure. Does NOT by itself provide an external trusted timestamp
-  (RFC-3161 TSA / public-ledger anchor) or standalone statutory court certification.
+  Provides cryptographic origin authentication (against a caller-supplied trusted
+  key), tamper-evidence, and single-record selective disclosure. Does NOT by
+  itself provide an external RFC-3161 trusted timestamp or standalone legal
+  court certification.
 """
 
 from __future__ import annotations
@@ -41,38 +42,48 @@ def hash_internal(left: bytes, right: bytes) -> bytes:
     return hashlib.sha256(b"\x01" + left + right).digest()
 
 
-def build_merkle_levels(leaves: List[dict]) -> List[List[bytes]]:
-    if not leaves:
-        raise ValueError("Cannot build a Merkle tree from zero leaves.")
-    levels: List[List[bytes]] = [[hash_leaf(item) for item in leaves]]
-    while len(levels[-1]) > 1:
-        cur = levels[-1]
-        if len(cur) % 2 == 1:
-            cur = cur + [cur[-1]]  # standard odd-leaf duplication
-        nxt = [hash_internal(cur[i], cur[i + 1]) for i in range(0, len(cur), 2)]
-        levels.append(nxt)
-    return levels
+def _largest_power_of_2_less_than(n: int) -> int:
+    """Return k = largest power of 2 strictly less than n (for n >= 2)."""
+    k = 1
+    while (k << 1) < n:
+        k <<= 1
+    return k
+
+
+def _mth(leaf_hashes: List[bytes]) -> bytes:
+    """RFC 6962 Section 2.1 Merkle Tree Hash — zero duplicate-leaf padding."""
+    n = len(leaf_hashes)
+    if n == 0:
+        return hashlib.sha256(b"").digest()
+    if n == 1:
+        return leaf_hashes[0]
+    k = _largest_power_of_2_less_than(n)
+    return hash_internal(_mth(leaf_hashes[:k]), _mth(leaf_hashes[k:]))
+
+
+def _audit_path(m: int, leaf_hashes: List[bytes]) -> List[Dict[str, str]]:
+    """RFC 6962 Section 2.1.1 Merkle audit path (bottom-up sibling order)."""
+    n = len(leaf_hashes)
+    if n == 1:
+        return []
+    k = _largest_power_of_2_less_than(n)
+    if m < k:
+        return _audit_path(m, leaf_hashes[:k]) + [{"position": "right", "hash": _mth(leaf_hashes[k:]).hex()}]
+    return _audit_path(m - k, leaf_hashes[k:]) + [{"position": "left", "hash": _mth(leaf_hashes[:k]).hex()}]
 
 
 def compute_merkle_root(leaves: List[dict]) -> str:
-    return build_merkle_levels(leaves)[-1][0].hex()
+    if not leaves:
+        raise ValueError("Cannot build a Merkle tree from zero leaves.")
+    return _mth([hash_leaf(item) for item in leaves]).hex()
 
 
 def build_inclusion_proof(leaves: List[dict], index: int) -> List[Dict[str, str]]:
-    """Return sibling-hash audit path proving `leaves[index]` lies under the Merkle root."""
+    """Return bottom-up RFC 6962 sibling-hash audit path for `leaves[index]`."""
     if not (0 <= index < len(leaves)):
         raise IndexError(f"Leaf index {index} out of range (0..{len(leaves) - 1}).")
-    levels = build_merkle_levels(leaves)
-    proof: List[Dict[str, str]] = []
-    idx = index
-    for level in levels[:-1]:
-        padded = level + ([level[-1]] if len(level) % 2 == 1 else [])
-        if idx % 2 == 0:
-            proof.append({"position": "right", "hash": padded[idx + 1].hex()})
-        else:
-            proof.append({"position": "left", "hash": padded[idx - 1].hex()})
-        idx //= 2
-    return proof
+    leaf_hashes = [hash_leaf(item) for item in leaves]
+    return _audit_path(index, leaf_hashes)
 
 
 def verify_inclusion_proof(leaf_obj: dict, proof: List[Dict[str, str]], expected_root_hex: str) -> bool:
@@ -95,7 +106,12 @@ def verify_inclusion_proof(leaf_obj: dict, proof: List[Dict[str, str]], expected
         return False
 
 
-def _signing_statement(merkle_root_hex: str, n_records: int, issued_utc: str, schema: str = "GHMR-MERKLE-ED25519-V1") -> bytes:
+def _signing_statement(
+    merkle_root_hex: str,
+    n_records: int,
+    issued_utc: str,
+    schema: str = "GHMR-RFC6962-ED25519-V2",
+) -> bytes:
     return canonical_json_bytes(
         {
             "schema": schema,
@@ -113,7 +129,7 @@ def sign_batch_merkle(
     signer_label: str = "ephemeral-benchmark-signer",
     issued_utc: str | None = None,
 ) -> dict:
-    """Sign a transaction batch's Merkle root with Ed25519 and export 1 selective-disclosure proof."""
+    """Sign a transaction batch's RFC 6962 Merkle root with Ed25519 and export 1 proof."""
     if private_key is None:
         private_key = Ed25519PrivateKey.generate()
     pub_hex = private_key.public_key().public_bytes_raw().hex()
@@ -123,9 +139,9 @@ def sign_batch_merkle(
     sig_hex = private_key.sign(stmt).hex()
     proof = build_inclusion_proof(leaves, target_index)
     return {
-        "schema": "GHMR-MERKLE-ED25519-V1",
+        "schema": "GHMR-RFC6962-ED25519-V2",
         "signer_label": signer_label,
-        "signer_ed25519_pubkey_hex": pub_hex,
+        "claimed_signer_pubkey_hex": pub_hex,  # informational ONLY — verifier ignores this!
         "issued_utc": ts_utc,
         "batch_n_records": len(leaves),
         "merkle_root_sha256": root_hex,
@@ -135,22 +151,44 @@ def sign_batch_merkle(
         "inclusion_proof": proof,
         "undisclosed_records_count": len(leaves) - 1,
         "scope_note": (
-            "Cryptographic origin authentication + selective-disclosure inclusion proof. "
-            "Does not include an external RFC-3161 trusted timestamp or standalone legal court certification."
+            "Cryptographic origin authentication against an externally pinned Ed25519 public key "
+            "+ RFC 6962 selective-disclosure inclusion proof. Does not include an external "
+            "RFC-3161 trusted timestamp or standalone legal court certification."
         ),
     }
 
 
-def verify_signed_packet(packet: dict) -> Dict[str, object]:
-    """Independently verify both Ed25519 root signature AND selective-disclosure inclusion proof."""
+def verify_signed_packet(packet: dict, trusted_pubkey_hex: str) -> Dict[str, object]:
+    """
+    Independently verify Ed25519 root signature AGAINST AN EXTERNAL `trusted_pubkey_hex`
+    (never trusting any public key inside `packet`), plus the RFC 6962 inclusion proof.
+    """
+    if not trusted_pubkey_hex or not isinstance(trusted_pubkey_hex, str):
+        return {
+            "valid": False,
+            "signature_valid": False,
+            "inclusion_proof_valid": False,
+            "error": "An external trusted_pubkey_hex is required; packet-embedded keys are never trusted.",
+        }
     try:
-        pub = Ed25519PublicKey.from_public_bytes(bytes.fromhex(packet["signer_ed25519_pubkey_hex"]))
+        trusted_bytes = bytes.fromhex(trusted_pubkey_hex.strip())
+        if len(trusted_bytes) != 32:
+            raise ValueError("Ed25519 public key must be 32 raw bytes (64 hex chars).")
+        pub = Ed25519PublicKey.from_public_bytes(trusted_bytes)
         sig = bytes.fromhex(packet["root_signature_ed25519_hex"])
+        n_records = int(packet["batch_n_records"])
+        if n_records < 1:
+            raise ValueError("batch_n_records must be >= 1.")
+
+        # If packet includes an informational claimed key, flag mismatch explicitly too.
+        claimed = str(packet.get("claimed_signer_pubkey_hex", "")).lower()
+        key_matches_claim = (claimed == "" or claimed == trusted_bytes.hex())
+
         stmt = _signing_statement(
             packet["merkle_root_sha256"],
-            packet["batch_n_records"],
+            n_records,
             packet["issued_utc"],
-            packet.get("schema", "GHMR-MERKLE-ED25519-V1"),
+            packet.get("schema", "GHMR-RFC6962-ED25519-V2"),
         )
         sig_ok = True
         try:
@@ -164,64 +202,70 @@ def verify_signed_packet(packet: dict) -> Dict[str, object]:
             packet["merkle_root_sha256"],
         )
         return {
-            "valid": bool(sig_ok and inc_ok),
+            "valid": bool(sig_ok and inc_ok and key_matches_claim),
             "signature_valid": sig_ok,
             "inclusion_proof_valid": inc_ok,
-            "batch_n_records": int(packet["batch_n_records"]),
+            "key_matches_claim": key_matches_claim,
+            "batch_n_records": n_records,
             "proof_steps": len(packet["inclusion_proof"]),
-            "undisclosed_records_count": int(packet["batch_n_records"]) - 1,
+            "undisclosed_records_count": n_records - 1,
         }
     except (KeyError, ValueError, TypeError) as exc:
         return {"valid": False, "signature_valid": False, "inclusion_proof_valid": False, "error": str(exc)}
 
 
 def generate_v3_demo_artifact(out_dir: Path = Path("outputs/v2_3")) -> Tuple[Path, Path]:
-    """Generate a reproducible v3 signed Merkle selective-disclosure DFIR artifact from seed 42."""
+    """Generate a reproducible RFC 6962 + Ed25519 signed Merkle DFIR artifact from seed 42."""
     from .eval_v2 import generate_world
 
     _, tx_df, _ = generate_world(seed=42, n_days=6, shifted_world=False)
     batch_df = tx_df.sort_values(["timestamp", "tx_id"]).head(256).reset_index(drop=True)
-    # Pick first flagged fraud hop in the batch if present, else index 100
     fraud_idxs = batch_df.index[batch_df["is_fraud_edge"] == 1].tolist()
     target_idx = int(fraud_idxs[0]) if fraud_idxs else 100
 
-    leaves: List[dict] = []
-    for row in batch_df.itertuples(index=False):
-        leaves.append(
-            {
-                "tx_id": str(row.tx_id),
-                "timestamp": int(row.timestamp),
-                "src": str(row.src),
-                "dst": str(row.dst),
-                "src_bank": str(row.src_bank),
-                "dst_bank": str(row.dst_bank),
-                "amount_inr": round(float(row.amount), 2),
-                "is_fraud_edge_label": int(row.is_fraud_edge),
-            }
-        )
+    leaves: List[dict] = [
+        {
+            "tx_id": str(row.tx_id),
+            "timestamp": int(row.timestamp),
+            "src": str(row.src),
+            "dst": str(row.dst),
+            "src_bank": str(row.src_bank),
+            "dst_bank": str(row.dst_bank),
+            "amount_inr": round(float(row.amount), 2),
+            "is_fraud_edge_label": int(row.is_fraud_edge),
+        }
+        for row in batch_df.itertuples(index=False)
+    ]
 
-    # Deterministic benchmark-only Ed25519 key (NEVER for live production!)
-    demo_seed = hashlib.sha256(b"GHMR-V2.3-BENCHMARK-DEMO-SIGNER-KEY").digest()
+    # Deterministic benchmark-only Ed25519 key (NEVER for production!)
+    demo_seed = hashlib.sha256(b"GHMR-V2.4-RFC6962-BENCHMARK-DEMO-KEY").digest()
     demo_priv = Ed25519PrivateKey.from_private_bytes(demo_seed)
+    trusted_pub_hex = demo_priv.public_key().public_bytes_raw().hex()
+
     packet = sign_batch_merkle(
         leaves,
         target_index=target_idx,
         private_key=demo_priv,
-        signer_label="ghmr-v2.3-synthetic-demo-key (NOT production)",
+        signer_label="ghmr-v2.4-synthetic-demo-key (NOT production)",
         issued_utc="2026-12-22T00:00:00Z",
     )
-    ok_res = verify_signed_packet(packet)
+    ok_res = verify_signed_packet(packet, trusted_pubkey_hex=trusted_pub_hex)
 
-    # Run automated 1-paisa tamper test
+    # Automated forgery tests
     tampered = json.loads(json.dumps(packet))
     tampered["disclosed_record"]["amount_inr"] = round(float(tampered["disclosed_record"]["amount_inr"]) + 0.01, 2)
-    tamper_res = verify_signed_packet(tampered)
+    tamper_res = verify_signed_packet(tampered, trusted_pubkey_hex=trusted_pub_hex)
 
-    # Run wrong-key signature test
-    wrong_key = Ed25519PrivateKey.generate().public_key().public_bytes_raw().hex()
-    wrong_pkt = json.loads(json.dumps(packet))
-    wrong_pkt["signer_ed25519_pubkey_hex"] = wrong_key
-    wrong_res = verify_signed_packet(wrong_pkt)
+    attacker_priv = Ed25519PrivateKey.generate()
+    forged_leaves = json.loads(json.dumps(leaves))
+    forged_leaves[target_idx]["amount_inr"] = round(float(forged_leaves[target_idx]["amount_inr"]) + 50000.0, 2)
+    forged_pkt = sign_batch_merkle(
+        forged_leaves,
+        target_index=target_idx,
+        private_key=attacker_priv,
+        issued_utc="2026-12-22T00:00:00Z",
+    )
+    resign_res = verify_signed_packet(forged_pkt, trusted_pubkey_hex=trusted_pub_hex)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     pkt_path = out_dir / "v3_signed_merkle_packet.json"
@@ -231,28 +275,28 @@ def generate_v3_demo_artifact(out_dir: Path = Path("outputs/v2_3")) -> Tuple[Pat
     rec = packet["disclosed_record"]
     md = "\n".join(
         [
-            "# DFIR Signed Merkle Selective-Disclosure Brief (v2.3.0 — Generated Directly from v2/v3 Pipeline)",
+            "# DFIR RFC 6962 Ed25519 Signed Merkle Brief (v2.4.0)",
             "",
-            "> **Note:** Replaces reliance on the archived v1 single-seed brief (`STD_0015_case_brief.md`) for upcoming v3.0.0 submissions.  ",
-            "> **Signer Key Warning:** Uses a deterministic **benchmark demo Ed25519 key** (public key only stored here; never use in production).  ",
-            "> **Legal Scope:** Cryptographic origin authentication + selective-disclosure tamper-evidence. Does **not** include an external RFC-3161 trusted timestamp or standalone legal court certification.",
+            "> **Security Fixes (vs. v2.3.0):** Verifier now **requires an external pinned Ed25519 public key** (blocks self-signed re-signing forgery), and tree padding follows **true RFC 6962 Section 2.1** (no duplicate-leaf padding; `[a,b,c] != [a,b,c,c]`).  ",
+            "> **Demo Key Warning:** Uses a deterministic **benchmark demo Ed25519 key** (public key shown below; never use in production).  ",
+            "> **Legal Scope:** Cryptographic origin auth + selective-disclosure tamper-evidence. Does **not** include an external RFC-3161 trusted timestamp or standalone legal court certification.",
             "",
             "## Summary",
             f"- **Batch size:** `{packet['batch_n_records']}` synthetic transactions (seed `42`, first 256 chronological rows)",
             f"- **Disclosed transaction:** `{rec['tx_id']}` (`{rec['src']}` → `{rec['dst']}`, `Rs {rec['amount_inr']:.2f}`, `ts={rec['timestamp']}`)",
             f"- **Undisclosed records kept private:** **`{packet['undisclosed_records_count']}`** (DPDP data-minimization alignment)",
             f"- **Inclusion proof size:** **`{len(packet['inclusion_proof'])}` SHA-256 sibling hashes** (`O(log N)`)",
-            f"- **Merkle root (SHA-256):** `{packet['merkle_root_sha256']}`",
-            f"- **Ed25519 public key:** `{packet['signer_ed25519_pubkey_hex']}`",
+            f"- **RFC 6962 Merkle root (SHA-256):** `{packet['merkle_root_sha256']}`",
+            f"- **Pinned trusted Ed25519 public key (out-of-band):** `{trusted_pub_hex}`",
             "",
-            "## Automated Verification & Tamper Tests",
-            f"- **Original packet:** `valid = {ok_res['valid']}` (`signature_valid={ok_res['signature_valid']}`, `inclusion_proof_valid={ok_res['inclusion_proof_valid']}`)",
+            "## Automated Forgery & Tamper Tests",
+            f"- **Original packet (pinned key):** `valid = {ok_res['valid']}`",
             f"- **1-paisa (`+Rs 0.01`) amount edit:** `valid = {tamper_res['valid']}` (`inclusion_proof_valid={tamper_res['inclusion_proof_valid']}` — CAUGHT)",
-            f"- **Substituted Ed25519 public key:** `valid = {wrong_res['valid']}` (`signature_valid={wrong_res['signature_valid']}` — CAUGHT)",
+            f"- **Full attacker re-sign (`+Rs 50,000` with new key):** `valid = {resign_res['valid']}` (`signature_valid={resign_res['signature_valid']}` — CAUGHT)",
             "",
-            "## Offline CLI Verification",
+            "## Offline CLI Verification (Requires External Trusted Public Key)",
             "```bash",
-            f"python -m src.merkle_signer --verify-packet {pkt_path.as_posix()}",
+            f"python -m src.merkle_signer --verify-packet {pkt_path.as_posix()} --trusted-pubkey {trusted_pub_hex}",
             "```",
             "",
         ]
@@ -262,9 +306,11 @@ def generate_v3_demo_artifact(out_dir: Path = Path("outputs/v2_3")) -> Tuple[Pat
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Ed25519 Signed Merkle Selective-Disclosure DFIR tool.")
-    parser.add_argument("--generate-demo", action="store_true", help="Generate v3 synthetic signed Merkle brief & packet.")
+    parser = argparse.ArgumentParser(description="RFC 6962 Ed25519 Signed Merkle Selective-Disclosure DFIR tool.")
+    parser.add_argument("--generate-demo", action="store_true", help="Generate v2.4 synthetic signed Merkle brief & packet.")
     parser.add_argument("--verify-packet", type=Path, help="Independently verify a signed Merkle packet JSON offline.")
+    parser.add_argument("--trusted-pubkey", type=str, help="Required external trusted Ed25519 public key (64 hex chars).")
+    parser.add_argument("--trusted-pubkey-file", type=Path, help="File containing the external trusted Ed25519 public key hex.")
     args = parser.parse_args()
 
     if args.generate_demo:
@@ -272,8 +318,14 @@ def main() -> int:
         print(f"Generated {pkt_p} and {brief_p}")
         return 0
     if args.verify_packet:
+        trusted_hex = args.trusted_pubkey or (
+            args.trusted_pubkey_file.read_text(encoding="utf-8").strip() if args.trusted_pubkey_file else ""
+        )
+        if not trusted_hex:
+            print("ERROR: --trusted-pubkey or --trusted-pubkey-file is required (embedded keys are never trusted).")
+            return 2
         pkt = json.loads(args.verify_packet.read_text(encoding="utf-8"))
-        res = verify_signed_packet(pkt)
+        res = verify_signed_packet(pkt, trusted_pubkey_hex=trusted_hex)
         print(json.dumps(res, indent=2))
         return 0 if res.get("valid") else 2
 

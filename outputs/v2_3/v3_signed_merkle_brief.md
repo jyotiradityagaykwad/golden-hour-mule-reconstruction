@@ -1,23 +1,23 @@
-# DFIR Signed Merkle Selective-Disclosure Brief (v2.3.0 — Generated Directly from v2/v3 Pipeline)
+# DFIR RFC 6962 Ed25519 Signed Merkle Brief (v2.4.0)
 
-> **Note:** Replaces reliance on the archived v1 single-seed brief (`STD_0015_case_brief.md`) for upcoming v3.0.0 submissions.  
-> **Signer Key Warning:** Uses a deterministic **benchmark demo Ed25519 key** (public key only stored here; never use in production).  
-> **Legal Scope:** Cryptographic origin authentication + selective-disclosure tamper-evidence. Does **not** include an external RFC-3161 trusted timestamp or standalone legal court certification.
+> **Security Fixes (vs. v2.3.0):** Verifier now **requires an external pinned Ed25519 public key** (blocks self-signed re-signing forgery), and tree padding follows **true RFC 6962 Section 2.1** (no duplicate-leaf padding; `[a,b,c] != [a,b,c,c]`).  
+> **Demo Key Warning:** Uses a deterministic **benchmark demo Ed25519 key** (public key shown below; never use in production).  
+> **Legal Scope:** Cryptographic origin auth + selective-disclosure tamper-evidence. Does **not** include an external RFC-3161 trusted timestamp or standalone legal court certification.
 
 ## Summary
 - **Batch size:** `256` synthetic transactions (seed `42`, first 256 chronological rows)
 - **Disclosed transaction:** `TX00000975` (`USR_0206` → `MRC_0090`, `Rs 132.88`, `ts=1767252388`)
 - **Undisclosed records kept private:** **`255`** (DPDP data-minimization alignment)
 - **Inclusion proof size:** **`8` SHA-256 sibling hashes** (`O(log N)`)
-- **Merkle root (SHA-256):** `96168eb910c2f51a3ab137c977ebd034ccbc445a6596048c1a495c50817d570b`
-- **Ed25519 public key:** `2e07df7d19701ef6812aef84ae0c831991b04bef150793022b9ea1e73648202f`
+- **RFC 6962 Merkle root (SHA-256):** `96168eb910c2f51a3ab137c977ebd034ccbc445a6596048c1a495c50817d570b`
+- **Pinned trusted Ed25519 public key (out-of-band):** `346894219f462007aabf9d59465042482251a182bb2f987d015b897c0bed8ab3`
 
-## Automated Verification & Tamper Tests
-- **Original packet:** `valid = True` (`signature_valid=True`, `inclusion_proof_valid=True`)
+## Automated Forgery & Tamper Tests
+- **Original packet (pinned key):** `valid = True`
 - **1-paisa (`+Rs 0.01`) amount edit:** `valid = False` (`inclusion_proof_valid=False` — CAUGHT)
-- **Substituted Ed25519 public key:** `valid = False` (`signature_valid=False` — CAUGHT)
+- **Full attacker re-sign (`+Rs 50,000` with new key):** `valid = False` (`signature_valid=False` — CAUGHT)
 
-## Offline CLI Verification
+## Offline CLI Verification (Requires External Trusted Public Key)
 ```bash
-python -m src.merkle_signer --verify-packet outputs/v2_3/v3_signed_merkle_packet.json
+python -m src.merkle_signer --verify-packet outputs/v2_3/v3_signed_merkle_packet.json --trusted-pubkey 346894219f462007aabf9d59465042482251a182bb2f987d015b897c0bed8ab3
 ```
