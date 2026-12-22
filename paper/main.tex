@@ -9,7 +9,7 @@
 
 \begin{document}
 
-\title{Golden-Hour Mule Reconstruction: A Leakage-Controlled Rolling Graph-Temporal Benchmark and Explainable Smart-Freeze Framework for Instant-Payment Fraud}
+\title{Golden-Hour Mule Reconstruction: A Hardened Leakage-Controlled Rolling Graph-Temporal Benchmark and Signed Smart-Freeze Framework for Instant-Payment Fraud}
 
 \author{\IEEEauthorblockN{Jyotiraditya Gaykwad}
 \IEEEauthorblockA{\textit{Cyber Shadow Matrix (MSME-Registered)} \\
@@ -21,119 +21,189 @@ ORCID: \href{https://orcid.org/0009-0004-2679-378X}{0009-0004-2679-378X}}
 \maketitle
 
 \begin{abstract}
-Instant-payment systems such as India's Unified Payments Interface (UPI) settle retail transfers across competing banks within seconds. Authorized Push Payment (APP) scams exploit this latency: victims authenticate the initial payment voluntarily, after which funds disperse rapidly through dormant or rented ``mule'' accounts and occasionally intersect legitimate merchants. We present \textbf{Golden-Hour Mule Reconstruction (v2)}, a leakage-controlled, strictly temporal synthetic benchmark using two-phase timestamp-batched feature updates (so equal-timestamp siblings never leak into one another), integrating overlapping hard negatives, rolling temporal and multi-hop graph features, 3-role Smart-Freeze triage (\texttt{HOLD\_RELAY\_MULE}, \texttt{STAY\_OPEN\_TARGETED\_LIEN}, \texttt{PASS\_NORMAL}), timestamp-only complaint-delay retention analysis, local Monte-Carlo interventional Shapley reason codes, and SHA-256 hash-chained UTC DFIR evidence packets aligned with cryptographic-integrity practices relevant to Section~63 of India's Bharatiya Sakshya Adhiniyam (BSA), 2023. Across five random seeds (\texttt{42}--\texttt{46}) at fixed validation false-positive budgets, \texttt{HGB\_Full} reaches $0.957 \pm 0.014$ PR-AUC ($84.3\%$ recall at $0.1\%$ FPR; paired $\Delta$ vs.\ \texttt{HGB\_Flat}: $+0.6846$ [$+0.6499, +0.7194$]) versus $0.272 \pm 0.049$ for \texttt{HGB\_Flat} and $0.150 \pm 0.006$ for a legacy rule heuristic. On a disjoint synthetic shifted-OOD world (same simulator family, zero shared IDs or rows), rolling graph-temporal models drop honestly to $0.660$--$0.661$ PR-AUC while retaining roughly $3\times$ the PR-AUC of \texttt{HGB\_Flat} ($0.224$). Five-seed Leave-One-Fraud-Type-Out (LOTO) testing shows strongest unseen transfer on \texttt{digital\_arrest} ($0.880 \pm 0.082$) and \texttt{mule\_smurfing} ($0.838 \pm 0.047$), and lowest mean PR-AUC on \texttt{wrong\_transfer\_trap} ($0.602 \pm 0.171$) and \texttt{task\_scam} ($0.617 \pm 0.099$). Standalone 5-seed Innocent-Sink Guard auditing shows that zero innocent-sink full freezes trade off against measurable mule leakage into review mode ($15.9 \pm 3.8\%$ standard; $39.6 \pm 3.7\%$ synthetic OOD). Under strict timestamp-boundary external evaluation (500k-row slices), PaySim favors \texttt{RF\_Full} ($0.8271$ ROC-AUC, $13.1\times$ prevalence PR-AUC lift vs.\ $4.8\times$ flat), whereas IBM AML \texttt{HI-Small} (only 27\,min / 15 train positives) yields mixed metrics (\texttt{RF\_Full} $0.7929$ ROC-AUC vs.\ $0.4538$ flat, but lower PR-AUC $0.0086$ vs.\ $0.0205$ flat).
+Instant-payment systems such as India's Unified Payments Interface (UPI) settle retail transfers across competing banks within seconds. Authorized Push Payment (APP) scams exploit this speed: victims authenticate the initial transfer voluntarily, after which funds layer rapidly through rented or dormant ``mule'' accounts and occasionally touch innocent merchants. We present \textbf{Golden-Hour Mule Reconstruction (v3.0)}, a reproducible, CPU-only, leakage-controlled synthetic and public-benchmark framework combining two-phase timestamp-batched feature extraction (strictly $<t$), a hardened 10-seed simulator that eliminates zero-history cash-out shortcuts (mean $3{,}989.5$ benign inflows per seed to exit accounts, $30\%$ slow $1$--$4$\,h layering, $50\%$ split cash-outs, and $35\%$ active user/student relays), a 4-way feature ablation, a strict no-cashout-edge retrain, fair same-timing policy evaluation reporting precision, false alerts/day, and INR wrongly held/day, cross-bank blind-silo sensitivity, expanded $1.5$\,M-row strict-boundary slices of PaySim and IBM AML \texttt{HI-Small}, CPU inference latency profiling, and an Ed25519-signed RFC~6962 selective-disclosure Merkle verifier with mandatory out-of-band key pinning. On the hardened 10-seed benchmark, \texttt{HGB\_Full} drops honestly from $0.957 \pm 0.014$ (v2.0 baseline) to $0.879 \pm 0.032$ PR-AUC ($0.759 \pm 0.033$ when cash-out edges are dropped from train, val, and test), still far above \texttt{HGB\_Flat} ($0.256 \pm 0.039$) and a legacy rule heuristic ($0.106 \pm 0.025$). In fair same-timing policy evaluation at $0.1\%$ validation FPR, Smart 3-Role Freeze saves $73.80 \pm 8.29\%$ of exit value (versus $6.86 \pm 4.96\%$ for a real-time rule and $80.42 \pm 6.84\%$ for binary ML) while cutting innocent-sink full freezes from $56.65\%$ (binary ML) and $100\%$ (delayed blanket) to $0.45\%$, with $88.3\%$ precision, $3.9$ false alerts/day, and Rs.\,$67{,}364$/day wrongly held. On $1.5$\,M-row PaySim, \texttt{RF\_Full} reaches $0.0631$ PR-AUC ($203.8\times$ prevalence lift, $6.9\times$ flat); on $1.5$\,M-row IBM AML \texttt{HI-Small}, global ranking rises sharply ($0.8857$ ROC-AUC for \texttt{HGB\_Full}) while \texttt{HGB\_Flat} retains higher PR-AUC ($0.0149$ vs.\ $0.0087$), underscoring horizon mismatch for multi-day AML layering. Primary experiments remain synthetic; no live bank/UPI customer data are used.
 \end{abstract}
 
 \begin{IEEEkeywords}
-APP fraud, digital forensics, explainable AI, instant payments, money-mule detection, SHA-256 hash chain, synthetic benchmark, UPI.
+APP fraud, digital forensics, Ed25519, explainable AI, instant payments, Merkle tree, money-mule detection, RFC 6962, synthetic benchmark, UPI.
 \end{IEEEkeywords}
 
 \section{Introduction}
-Instant account-to-account payment rails minimize friction and settlement delay. In Authorized Push Payment (APP) fraud, attackers bypass credential controls via social engineering, prompting victims to submit valid PIN-authenticated transfers. Within minutes, Layer-1 relay accounts disperse funds across competing banks toward ATM or peer-to-peer exits, often mixing transfers to legitimate merchants. Key open gaps include: (1) cross-bank silo blindness, motivating initiatives such as the Reserve Bank of India's MuleHunter.AI and Digital Payments Intelligence Platform (DPIP)~\cite{rbi_mulehunter,rbi_dpip}; (2) collateral damage when delayed blanket freezes lock innocent downstream recipients; and (3) lack of explainable, tamper-evident forensic artifacts aligned with statutory hash-certification expectations under Section~63 of the Bharatiya Sakshya Adhiniyam (BSA), 2023~\cite{bsa2023}.
+Instant account-to-account payment rails minimize friction and settlement latency. In Authorized Push Payment (APP) scams, attackers bypass authentication controls through social engineering, persuading victims to authorize legitimate PIN-protected transfers. Layer-1 relay accounts then disperse funds across competing banks toward ATM, wallet, or peer-to-peer exits, frequently intersecting legitimate merchants as cover traffic.
 
-This paper introduces a reproducible, CPU-only, MIT/CC-BY-4.0 benchmark (zero real customer data, complying with DPDP privacy restrictions~\cite{dpdp2023}) strictly scoped as a \emph{leakage-controlled, rolling temporal} evaluation---without claiming statistical causality or direct live-bank deployment performance.
+Three recurring operational gaps motivate this benchmark:
+\begin{enumerate}
+  \item \textbf{Cross-bank silo blindness:} Individual institutions observe only local edges, motivating national coordination initiatives such as the Reserve Bank of India's MuleHunter.AI and Digital Payments Intelligence Platform (DPIP)~\cite{rbi_mulehunter,rbi_dpip}, alongside the Ministry of Home Affairs/I4C Citizen Financial Cyber Fraud Reporting and Management System (CFCFRMS, helpline 1930)~\cite{i4c_cfcfrms}.
+  \item \textbf{Collateral damage from blanket freezes:} Post-complaint multi-hop freezes lock legitimate downstream recipients (e.g., neighborhood pharmacies or small shops) alongside mule relays.
+  \item \textbf{Verifiable, privacy-minimized DFIR exports:} Forensic evidence packs exchanged during investigations require cryptographic origin authentication (pinned external keys), tamper-evidence, and minimal disclosure of innocent third-party transactions, consistent with India's Digital Personal Data Protection (DPDP) Act, 2023~\cite{dpdp2023} and cryptographic-integrity practices relevant to Section~63 of the Bharatiya Sakshya Adhiniyam (BSA), 2023~\cite{bsa2023}.
+\end{enumerate}
+
+This paper is strictly scoped as a \emph{leakage-controlled, rolling temporal} benchmark and systems study. It does \textbf{not} claim statistical causality, court-admissible legal certification, or validated detection rates on confidential live UPI traffic.
 
 \section{Related Work}
-Synthetic simulation is standard where banking secrecy prohibits open datasets. PaySim~\cite{paysim2016} pioneered mobile-money simulation, and Altman et al.~\cite{altman2023aml} released multi-bank AML benchmarks at NeurIPS~2023. Weber et al.~\cite{weber2019elliptic} demonstrated graph advantages over flat tabular baselines on Bitcoin transaction networks. Local explanations build on Shapley values~\cite{shapley1953} and SHAP~\cite{lundberg2017shap}. We unify multi-seed fixed-FPR evaluation, disjoint synthetic OOD worlds, LOTO testing, Innocent-Sink Guard calibration/leakage auditing, timestamp-only complaint-delay curves, and SHA-256 hash-chained DFIR exports in one reproducible package.
+Open transaction-level retail bank datasets are scarce because of privacy regulations. PaySim~\cite{paysim2016} pioneered synthetic mobile-money simulation, AMLSim~\cite{amlsim2018} introduced multi-agent money-laundering graph generation, and Altman et al.~\cite{altman2023aml} released multi-bank AML benchmarks (\texttt{HI-Small}) at NeurIPS~2023. Weber et al.~\cite{weber2019elliptic} demonstrated graph-feature advantages over flat tabular baselines on Bitcoin transaction networks. Because extreme class imbalance inflates ROC-AUC, we center comparisons on Precision--Recall AUC (PR-AUC) and fixed validation false-positive-rate (FPR) operating points following Davis and Goadrich~\cite{davis2006prroc}. Our tabular detectors use histogram gradient boosting inspired by LightGBM~\cite{ke2017lightgbm} and Random Forests~\cite{breiman2001rf}, paired with local Monte-Carlo interventional Shapley explanations~\cite{shapley1953,lundberg2017shap}. Forensic signing applies Ed25519 signatures (RFC~8032)~\cite{rfc8032} over a domain-separated binary Merkle tree following RFC~6962 Section~2.1~\cite{rfc6962}.
 
-\section{Methodology}
-Transactions are sorted by $(\text{timestamp}, \text{tx\_id})$ and processed in exact \textbf{timestamp batches}: all features for transactions sharing timestamp $t$ are computed strictly from rolling state committed at timestamps $< t$ (10\,min, 1\,h, 24\,h, and cumulative history), plus single-transaction attributes. State updates for timestamp $t$---including a pre-commit snapshot of the 1\,h inflow flag used for 2-hop upstream propagation---occur only after the entire batch is scored. This prevents equal-timestamp sibling leakage and guarantees permutation invariance to \texttt{tx\_id} ordering within timestamp $t$. Account archetypes and cash-out exit channel labels (\texttt{CRYPTO\_ATM\_EXIT}) are masked from model inputs. We train across five seeds (\texttt{42}--\texttt{46}) on 24-day multi-bank worlds (Days~1--15 train, 16--18 val, 19--24 test) featuring overlapping account ages, overlapping P2P amounts (14\% heavy tail), busy merchants, freelancers, event-pooling organizers, and five Indian APP/mule typologies. OOD evaluation uses a \emph{disjoint} synthetic population (\texttt{seed+1000}, skewed bank mix, more freelancers, 30--90\,min delays, 6--9 micro-splits, cover spends, and aged user relays). External public benchmarks are split strictly at \emph{whole-timestamp boundaries} so zero timestamps span multiple splits.
+\section{Methodology \& Simulator Hardening}
+\subsection{Strict Two-Phase Timestamp Batching}
+Transactions are sorted by $(\text{timestamp}, \text{tx\_id})$ and processed in exact timestamp batches. In Phase~1, all features for transactions occurring at timestamp $t$ are computed solely from rolling state committed at timestamps strictly $<t$ (10\,min, 1\,h, 24\,h, and cumulative history) plus single-transaction attributes. In Phase~2, state updates for timestamp $t$---including a pre-commit snapshot of the 1\,h inflow flag used for 2-hop upstream propagation---are committed together. This prevents equal-timestamp sibling leakage and guarantees permutation invariance to \texttt{tx\_id} ordering. Account archetypes and cash-out channel labels (\texttt{CRYPTO\_ATM\_EXIT}) are masked from model inputs.
+
+We organize 30 engineered features into three groups for controlled ablation:
+\begin{itemize}
+  \item \textbf{\texttt{FLAT\_FEATURES} (8):} log amount, cyclical hour sine/cosine, night indicator, cross-bank flag, merchant-channel flag, sender age, recipient age.
+  \item \textbf{\texttt{TEMPORAL\_FEATURES} (10):} holding time, dormancy gap, 1\,h/24\,h in-out ratios, 10\,m/1\,h outflow counts, amount-vs-average-inflow ratio, and recipient dwell/velocity indicators.
+  \item \textbf{\texttt{GRAPH\_FEATURES} (12):} edge prior sighting and log count, unseen-outflow ratio, unique 1\,h/24\,h counterparties, cross-bank outflow ratio, 2-hop upstream inflow ratio and unique senders, and recipient repeat-payer regularity.
+\end{itemize}
+
+\subsection{Eliminating Simulator Shortcuts (\texttt{v2.5.0})}
+External review of our \texttt{v2.0.0} archive identified a simulator shortcut: cash-out exit accounts (\texttt{EXT\_*}) had zero legitimate background traffic, and cash-out hops represented roughly one-third of fraud edges. In \texttt{v2.5.0} (\texttt{src/eval\_v2\_5.py}), we retain \texttt{outputs/v2/} untouched for provenance and introduce a hardened 10-seed (\texttt{42}--\texttt{51}) suite with four upgrades:
+\begin{enumerate}
+  \item \textbf{Benign \texttt{EXT\_*} settlement traffic:} Exit accounts receive realistic daily settlement/wallet inflows and return payouts (mean $3{,}989.5$ benign inflows per seed; cash-out share $33.49\%$ of fraud edges).
+  \item \textbf{Harder behavioral overlap:} $30\%$ of standard cases use slow $1$--$4$\,h layering dwell (overlapping benign salary/freelance splits), $50\%$ split L3 cash-outs across multiple exits, and $35\%$ draw relays from active user/student accounts.
+  \item \textbf{No-cashout-edge retrain:} All \texttt{is\_cashout==1} edges are dropped from train, val, \emph{and} test, and detectors are retrained from scratch.
+  \item \textbf{Parameter provenance:} Every parameter is audited in \texttt{PARAMETER\_PROVENANCE.md}, explicitly labeling public macro checks (NPCI Apr--Nov 2026 blended mean ticket Rs.\,$1{,}260.66$ vs.\ Rs.\,$1{,}257.36$ reference, $61.9\%$ P2M share) separately from synthetic assumptions.
+\end{enumerate}
+
+\subsection{Ed25519-Signed RFC~6962 Selective-Disclosure Merkle Exports}
+An audit of our initial \texttt{v2.3.0} signer revealed two cryptographic defects: trusting a public key embedded inside the packet (allowing full re-signing forgery), and duplicate-leaf Merkle padding (causing $[a,b,c]$ and $[a,b,c,c]$ to collide). Version \texttt{v2.4.0} (\texttt{src/merkle\_signer.py}) resolves both:
+\begin{itemize}
+  \item \textbf{Out-of-band key pinning:} \texttt{verify\_signed\_packet(packet, trusted\_pubkey\_hex)} strictly \emph{requires} an externally supplied Ed25519 public key (CLI \texttt{--trusted-pubkey} or \texttt{--trusted-pubkey-file}); packet-embedded keys are labeled informational only and ignored for trust.
+  \item \textbf{True RFC~6962 Section~2.1 tree:} Nodes split at $k$, the largest power of 2 strictly less than $n$, with zero duplicate-leaf padding and $0\text{x}00$ (leaf) / $0\text{x}01$ (internal) domain separation.
+  \item \textbf{Selective disclosure:} For a 256-transaction chronological batch (\texttt{TX00000975}), verifying one transaction requires only $8$ SHA-256 sibling hashes ($O(\log N)$) while keeping $255$ unrelated records private. Automated tests verify rejection of $+$\,Rs.\,$0.01$ edits, full $+$\,Rs.\,$50{,}000$ attacker re-signing, wrong batch counts, corrupted siblings, missing external keys, and $[a,b,c]$ vs.\ $[a,b,c,c]$ non-collision.
+\end{itemize}
+Scope note: this provides origin authentication (against a pinned key) and tamper-evidence, \emph{not} an external RFC-3161 trusted timestamp or standalone legal certification.
 
 \section{Results}
+\subsection{Archived Baseline (\texttt{v2.0.0}) vs.\ Hardened 10-Seed Suite (\texttt{v2.5.0})}
+On the original 5-seed \texttt{v2.0.0} benchmark (\texttt{outputs/v2/}), \texttt{HGB\_Full} reached $0.957 \pm 0.014$ PR-AUC ($84.3\%$ recall at $0.1\%$ FPR) versus $0.272 \pm 0.049$ for \texttt{HGB\_Flat} and $0.150 \pm 0.006$ for \texttt{RuleHeuristic}, with 5-seed Leave-One-Fraud-Type-Out (LOTO) PR-AUC ranging from $0.880 \pm 0.082$ (\texttt{digital\_arrest}) and $0.838 \pm 0.047$ (\texttt{mule\_smurfing}) to $0.654 \pm 0.029$ (\texttt{qr\_diversion}), $0.617 \pm 0.099$ (\texttt{task\_scam}), and $0.602 \pm 0.171$ (\texttt{wrong\_transfer\_trap}).
+
+Removing the \texttt{EXT\_*} zero-traffic shortcut and adding slower layering/split exits in \texttt{v2.5.0} (10 seeds, Table~\ref{tab:v25_ablation}) causes an expected, honest drop for \texttt{HGB\_Full} to $0.879 \pm 0.032$ PR-AUC ($69.7\%$ recall at $0.1\%$ FPR). The 4-way ablation shows both feature families contribute substantially: adding temporal features alone lifts \texttt{HGB\_Flat} from $0.256$ to $0.824$, adding graph features alone reaches $0.729$, and combining both reaches $0.879$. Under the strict \textbf{no-cashout-edge retrain} (Table~\ref{tab:v25_nocash}), \texttt{HGB\_Full} drops by $0.120$ PR-AUC to $0.759 \pm 0.033$ yet remains $3.26\times$ above \texttt{HGB\_Flat} ($0.233 \pm 0.029$). On the hardened disjoint synthetic OOD world (10 seeds), \texttt{HGB\_Full} attains $0.715 \pm 0.047$ PR-AUC ($0.511$ recall@0.1\% FPR) versus $0.260 \pm 0.030$ (\texttt{HGB\_Flat}) and $0.060 \pm 0.002$ (\texttt{RuleHeuristic}).
 
 \begin{table}[ht]
 \centering
-\caption{Standard Test Multi-Seed Results (5 Seeds, Mean $\pm$ Std).}
-\label{tab:std_v2}
-\setlength{\tabcolsep}{4pt}
+\caption{Hardened \texttt{v2.5.0} 4-Way Feature Ablation (10 Seeds \texttt{42}--\texttt{51}, Mean $\pm$ Std [95\% CI]).}
+\label{tab:v25_ablation}
+\setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{lccc}
 \toprule
-Model & PR-AUC & ROC-AUC & Rec@0.1\% \\
+Model & PR-AUC [95\% CI] & ROC-AUC & Rec@0.1\% \\
 \midrule
-RuleHeuristic & $0.150 \pm 0.006$ & $0.944 \pm 0.005$ & $0.021 \pm 0.014$ \\
-LogReg\_Flat & $0.087 \pm 0.008$ & $0.941 \pm 0.003$ & $0.004 \pm 0.003$ \\
-RF\_Flat & $0.213 \pm 0.036$ & $0.963 \pm 0.005$ & $0.053 \pm 0.032$ \\
-HGB\_Flat & $0.272 \pm 0.049$ & $0.967 \pm 0.005$ & $0.086 \pm 0.048$ \\
-RF\_Full & $0.913 \pm 0.013$ & $0.999 \pm 0.001$ & $0.626 \pm 0.089$ \\
-\textbf{HGB\_Full} & $\mathbf{0.957 \pm 0.014}$ & $\mathbf{0.997 \pm 0.004}$ & $\mathbf{0.843 \pm 0.056}$ \\
+RuleHeuristic & 0.106$\pm$0.025 [0.093, 0.122] & 0.923 & 0.011 \\
+HGB\_Flat & 0.256$\pm$0.039 [0.233, 0.280] & 0.962 & 0.074 \\
+HGB\_FlatGraph & 0.729$\pm$0.023 [0.717, 0.744] & 0.991 & 0.428 \\
+HGB\_FlatTemp & 0.824$\pm$0.031 [0.806, 0.843] & 0.992 & 0.641 \\
+RF\_Full & 0.786$\pm$0.036 [0.765, 0.807] & 0.994 & 0.392 \\
+\textbf{HGB\_Full} & \textbf{0.879$\pm$0.032 [0.860, 0.898]} & \textbf{0.995} & \textbf{0.697} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[ht]
 \centering
-\caption{Disjoint Synthetic Shifted-OOD World (5 Seeds, Mean $\pm$ Std).}
-\label{tab:ood_v2}
+\caption{Strict No-Cashout-Edge Retrain (\texttt{is\_cashout==1} Dropped Everywhere, 10 Seeds).}
+\label{tab:v25_nocash}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lccc}
 \toprule
-Model & PR-AUC & Rec@0.1\% & Rec@0.5\% \\
+Model & PR-AUC [95\% CI] & ROC-AUC & Rec@0.1\% \\
 \midrule
-RuleHeuristic & $0.072 \pm 0.003$ & $0.000 \pm 0.001$ & $0.007 \pm 0.005$ \\
-HGB\_Flat & $0.224 \pm 0.026$ & $0.075 \pm 0.023$ & $0.211 \pm 0.045$ \\
-RF\_Full & $0.660 \pm 0.020$ & $0.298 \pm 0.048$ & $\mathbf{0.792 \pm 0.023}$ \\
-\textbf{HGB\_Full} & $\mathbf{0.661 \pm 0.022}$ & $\mathbf{0.403 \pm 0.014}$ & $0.705 \pm 0.021$ \\
+HGB\_Flat & 0.233$\pm$0.029 [0.216, 0.250] & 0.962 & 0.123 \\
+RF\_Full & 0.647$\pm$0.053 [0.618, 0.680] & 0.993 & 0.280 \\
+\textbf{HGB\_Full} & \textbf{0.759$\pm$0.033 [0.740, 0.779]} & \textbf{0.993} & \textbf{0.523} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[ht]
+\subsection{Fair Same-Timing Policy Comparison \& Operational Cost}
+To remove the timing advantage flagged in review, Table~\ref{tab:policy_v25} evaluates \texttt{RuleHeuristic}, binary \texttt{HGB\_Full}, and Smart 3-Role \texttt{HGB\_Full} at the \emph{exact same real-time moment} and $0.1\%$ validation FPR budget, alongside delayed blanket-freeze references. At $0.1\%$ FPR, the real-time rule saves only $6.86\%$ of exit value with $0.096$ precision and Rs.\,$493{,}964$/day wrongly held. Binary \texttt{HGB\_Full} raises value saved to $80.42\%$ but freezes $56.65\%$ of innocent sinks. Smart 3-Role Freeze accepts a modest $-6.62$\,pp recall trade-off ($73.80\%$ saved) to cut innocent-sink full freezes to \textbf{$0.45\%$}, reduce false full-freeze alerts to $3.9$/day, and cut INR wrongly held to Rs.\,$67{,}364$/day ($86\%$ below the real-time rule). Under $30\%$ slow layering, a $15$\,min delayed blanket retains $90.93\%$ gross exit value (freezing $100\%$ of innocent sinks), falling to $61.98\%$ ($30$\,min), $43.73\%$ ($60$\,min), and $26.99\%$ ($180$\,min).
+
+Standalone 5-seed Innocent-Sink Guard auditing from \texttt{v2.0.0} further documents the underlying review-mode leakage trade-off on fraud-adjacent transfers: innocent precision of $0.292 \pm 0.062$ (mule leak $15.9 \pm 3.8\%$) in standard test and $0.162 \pm 0.014$ (mule leak $39.6 \pm 3.7\%$) in synthetic OOD, falling to $0.024 \pm 0.019$ on low-history ($\le 5$ inflows, $3/5$ dual-class seeds) OOD slices.
+
+\begin{table}[ht]
 \centering
-\includegraphics[width=\columnwidth]{../outputs/v2/figures/fig6_v2_delay_retention.pdf}
-\caption{Timestamp-only post-complaint blanket retention across delays (15--180\,min) versus real-time Smart Freeze at 0.1\% validation FPR (5 seeds).}
-\label{fig:delay}
-\end{figure}
+\caption{Fair Same-Timing Policies @ $0.1\%$ Val FPR vs.\ Delayed Blanket (\texttt{v2.5.0}, 10 Seeds).}
+\label{tab:policy_v25}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lccccc}
+\toprule
+Policy & Saved \% & Sinks Frz & Prec. & FA/day & INR Held/d \\
+\midrule
+Rule (RT) & 6.86 & 0.00\% & 0.096 & 4.7 & 493{,}964 \\
+HGB Binary (RT) & 80.42 & 56.65\% & 0.883 & 4.8 & 87{,}468 \\
+\textbf{HGB Smart (RT)} & \textbf{73.80} & \textbf{0.45\%} & \textbf{0.883} & \textbf{3.9} & \textbf{67{,}364} \\
+Blanket (15\,m) & 90.93 & 100.0\% & --- & --- & --- \\
+Blanket (30\,m) & 61.98 & 100.0\% & --- & --- & --- \\
+Blanket (60\,m) & 43.73 & 100.0\% & --- & --- & --- \\
+Blanket (180\,m) & 26.99 & 100.0\% & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cross-Bank Blind-Silo Sensitivity}
+Simulating partial cross-bank visibility loss (seeds \texttt{42}--\texttt{44}) by randomly hiding cross-bank edges before feature extraction causes monotonic PR-AUC degradation for \texttt{HGB\_Full}: from $0.867 \pm 0.055$ ($0\%$ hidden) to $0.791 \pm 0.034$ ($30\%$ hidden, $-0.076$) and $0.701 \pm 0.032$ ($50\%$ hidden, $-0.166$), quantifying the operational value of multi-bank intelligence sharing.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\columnwidth]{../outputs/v2/figures/fig7_v2_loto_generalization.pdf}
-\caption{5-seed Leave-One-Fraud-Type-Out (LOTO) generalization across unseen typologies (\texttt{HGB\_Full}, mean $\pm$ std).}
+\caption{Archived 5-seed Leave-One-Fraud-Type-Out (LOTO) generalization across unseen typologies (\texttt{v2.0.0}, \texttt{HGB\_Full}, mean $\pm$ std).}
 \label{fig:loto}
 \end{figure}
 
-\textbf{Operational \& Guard Audit Findings.} Under timestamp-only complaint delays, blanket-freeze retention falls from $81.09\%$ [$77.11, 85.08$] (15\,min) to $38.61\%$ (30\,min), $14.68\%$ (60\,min), and $0.00\%$ (180\,min), freezing $100\%$ of innocent sinks. At $0.1\%$ validation FPR, real-time Smart Freeze intercepts $95.11 \pm 2.54\%$ [$93.16, 97.06$] (Standard, median delay $54$\,s [$14, 105$]; benign full-freeze FPR $1.65 \pm 0.46\%$) and $74.76 \pm 2.18\%$ [$73.07, 76.47$] (synthetic OOD, median delay $109$\,s [$0, 234$]) with $0.00\%$ full innocent-sink freezes. Paired per-seed deltas confirm large gains (Standard \texttt{HGB\_Full}$-$\texttt{HGB\_Flat} PR-AUC $\Delta = +0.6846$ [$+0.6499, +0.7194$]; OOD \texttt{RF\_Full}$-$\texttt{HGB\_Full} recall@0.5\% FPR $\Delta = +0.0865$ [$+0.0716, +0.0990$]). However, 5-seed standalone auditing exposes a real trade-off on fraud-adjacent transfers: innocent precision drops to $0.292 \pm 0.062$ (Standard; PR-AUC $0.829 \pm 0.164$; Brier $0.129 \pm 0.035$; mule leak rate $15.9 \pm 3.8\%$) and $0.162 \pm 0.014$ (synthetic OOD; PR-AUC $0.622 \pm 0.179$; Brier $0.287 \pm 0.038$; mule leak rate $39.6 \pm 3.7\%$), dropping further to $0.024 \pm 0.019$ on low-history ($\le 5$ inflows, 3/5 dual-class seeds) OOD slices (mule leak rate $26.1 \pm 4.6\%$). Five-seed LOTO PR-AUC is highest on \texttt{digital\_arrest} ($0.880 \pm 0.082$) and \texttt{mule\_smurfing} ($0.838 \pm 0.047$), moderate on \texttt{qr\_diversion} ($0.654 \pm 0.029$), and lowest on \texttt{task\_scam} ($0.617 \pm 0.099$; Recall@0.5 $= 0.511$) and \texttt{wrong\_transfer\_trap} ($0.602 \pm 0.171$).
-
-\textbf{External Public Benchmark Validation (Strict Timestamp Boundaries).} Evaluating \texttt{extract\_temporal\_edge\_features} on deterministic 500{,}000-row slices split strictly at \emph{whole-timestamp boundaries} (zero timestamp overlap across train/val/test) yields an instructive, mixed result under extreme sparsity (Table~\ref{tab:ext}, Fig.~\ref{fig:ext}). On \textbf{PaySim} (CC BY-SA 4.0; SHA-256 \texttt{bd148fe2a90f6be3}; 20 hourly steps, 233 fraud rows; train steps 1--15 / 187 pos, val 16--17 / 17 pos, test 18--20 / 29 pos, base $0.000267$), \texttt{RF\_Full} raises ROC-AUC from $0.6291$ to $0.8271$ and PR-AUC from $0.0013$ ($4.8\times$ prevalence) to $0.0035$ ($13.1\times$), while \texttt{HGB\_Full} raises ROC-AUC to $0.8006$ and recall@0.1\% FPR from $0.0000$ to $0.1034$. On \textbf{IBM AML \texttt{HI-Small}} (CDLA-Sharing-1.0; SHA-256 \texttt{fc50a35561cdd662}; 193 laundering rows, base $0.001257$), whole-timestamp splitting places only \emph{27 minutes} of transactions in train (2022-09-01 00:00--00:27 UTC; 15 positives), 87 minutes in val (21 pos), and 5.7 days in test (01:56 UTC Sep~1 to 19:16 UTC Sep~6; 157 pos). Under this severe train-window mismatch, \texttt{RF\_Full} still achieves far stronger global ranking (ROC-AUC $0.7929$ vs.\ $0.4538$ flat and $0.4520$ \texttt{HGB\_Full}) and higher recall@0.5\% FPR ($0.0828$ vs.\ $0.0573$), while \texttt{HGB\_Flat} attains higher PR-AUC ($0.0205$, $16.3\times$ vs.\ $0.0086$, $6.8\times$ for \texttt{RF\_Full}) due to a small cluster of top-ranked positives despite sub-random overall ROC-AUC. Dataset differences---PaySim's hourly step quantization (tens of thousands of events per batch cannot see within-hour ordering), neutral constant account age (180\,d), omitted PaySim balance deltas, and IBM AML's 27-minute training window---must be considered when interpreting these results.
+\subsection{Expanded External Public Benchmarks ($1.5$\,M-Row Slices)}
+To test transfer beyond our synthetic generator without redistributing third-party CSVs, we provide a SHA-256 provenance verifier (\texttt{scripts/download\_external.py}) and evaluate deterministic $1.5$\,M-row slices under strict whole-timestamp-boundary $60/15/25$ splits (Table~\ref{tab:ext15}).
+\begin{itemize}
+  \item \textbf{PaySim $1.5$\,M}~\cite{paysim2016} (CC BY-SA 4.0, SHA-256 \texttt{d039978e31f352c3}, test prev.\ $0.000309$, steps $131$--$143$): warmer rolling history lifts \texttt{RF\_Full} PR-AUC from $0.0035$ ($500$\,k slice) to \textbf{$0.0631$} ($203.8\times$ prevalence lift, $6.9\times$ flat) and raises recall@0.1\% FPR from $0.0\%$ (flat) to $11.2\%$.
+  \item \textbf{IBM AML \texttt{HI-Small} $1.5$\,M}~\cite{altman2023aml} (CDLA-Sharing-1.0, SHA-256 \texttt{92e1f4c0280b8186}, train $17.58$\,h / $237$ pos vs.\ test $7.71$\,d / $559$ pos, prev.\ $0.001491$): global ranking rises sharply ($0.8857$ ROC-AUC for \texttt{HGB\_Full}, $0.8825$ for \texttt{RF\_Full}), \emph{yet \texttt{HGB\_Flat} retains higher PR-AUC ($0.0149$ vs.\ $0.0087$) and recall@0.1\% FPR ($30.6\%$ vs.\ $1.8\%$)}. Multi-day AML layering cycles exceed our $1$\,h/$24$\,h rapid-hop UPI windows, exposing an authentic domain-horizon boundary.
+\end{itemize}
 
 \begin{table}[ht]
 \centering
-\caption{External Public Validation (500k-Row Slices, Whole-Timestamp-Boundary Split).}
-\label{tab:ext}
-\setlength{\tabcolsep}{3.5pt}
+\caption{Expanded External Validation ($1.5$\,M-Row Slices, Whole-Timestamp-Boundary Split).}
+\label{tab:ext15}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{llcccc}
 \toprule
-Dataset & Model & ROC-AUC & PR-AUC & Lift & Rec@0.5\% \\
+Dataset & Model & ROC-AUC & PR-AUC & Lift & Rec@0.1\% \\
 \midrule
-PaySim & HGB\_Flat & 0.6291 & 0.0013 & 4.8$\times$ & \textbf{0.2069} \\
-PaySim & HGB\_Full & 0.8006 & 0.0012 & 4.4$\times$ & \textbf{0.2069} \\
-PaySim & \textbf{RF\_Full} & \textbf{0.8271} & \textbf{0.0035} & \textbf{13.1$\times$} & 0.0345 \\
-IBM AML & HGB\_Flat & 0.4538 & \textbf{0.0205} & \textbf{16.3$\times$} & 0.0573 \\
-IBM AML & HGB\_Full & 0.4520 & 0.0018 & 1.4$\times$ & 0.0127 \\
-IBM AML & \textbf{RF\_Full} & \textbf{0.7929} & 0.0086 & 6.8$\times$ & \textbf{0.0828} \\
+PaySim 1.5M & HGB\_Flat & 0.8334 & 0.0091 & 29.5$\times$ & 0.0000 \\
+PaySim 1.5M & HGB\_Full & \textbf{0.8830} & 0.0479 & 154.7$\times$ & \textbf{0.1121} \\
+PaySim 1.5M & \textbf{RF\_Full} & 0.8778 & \textbf{0.0631} & \textbf{203.8$\times$} & \textbf{0.1121} \\
+IBM AML 1.5M & HGB\_Flat & 0.7024 & \textbf{0.0149} & \textbf{10.0$\times$} & \textbf{0.3059} \\
+IBM AML 1.5M & \textbf{HGB\_Full} & \textbf{0.8857} & 0.0087 & 5.9$\times$ & 0.0179 \\
+IBM AML 1.5M & RF\_Full & 0.8825 & 0.0081 & 5.4$\times$ & 0.0107 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\columnwidth]{../outputs/v2/figures/fig8_external_validation.pdf}
-\caption{External public-dataset validation (PaySim and IBM AML \texttt{HI-Small}, 500k-row slices, strict whole-timestamp-boundary splits): ROC-AUC and PR-AUC lift over test prevalence.}
-\label{fig:ext}
-\end{figure}
+\subsection{CPU Prototype Latency Profile}
+Measured on Python~3.11.9 with $12$ logical CPUs (\texttt{outputs/v2\_2/latency\_summary.md}), strict $<t$ batch feature extraction runs at $0.0537$\,ms/tx p50 ($10{,}761.5$\,tx/s). Micro-batch ($256$) inference reaches $0.0509$\,ms/tx p50 ($8{,}277.5$\,tx/s) for \texttt{HGB\_Full} and $0.0354$\,ms/tx p50 ($25{,}902.8$\,tx/s, single thread) for \texttt{RF\_Full}. Inline single-event latency is higher ($8.03$\,ms/tx \texttt{HGB\_Full}; $4.99$\,ms/tx \texttt{RF\_Full}) due to Python/scikit-learn overhead. Sequential SHA-256 hash-chain export runs at $0.0065$\,ms/event ($166{,}099.7$/s). These are CPU prototype figures, not production payment-switch SLAs.
 
-\textbf{Explainability \& Forensic Verification.} As a \emph{supplementary illustration from the archived v1 single-seed pipeline} (\texttt{outputs/dfir\_packets/STD\_0015\_case\_brief.md}), local Monte-Carlo Shapley attributions highlight amount, inflow diversity, pass-through ratio, holding time, and dormancy gap while routing innocent merchant \texttt{MRC\_0055} to \texttt{STAY\_OPEN\_TARGETED\_LIEN}. The sequential SHA-256 hash chain passes verification and flags an INR\,0.01 post-export tamper test.
+\section{Threats to Validity, Limitations \& Ethics}
+\begin{itemize}
+  \item \textbf{Synthetic primary data:} Because the author specified both fraud typologies and candidate features, headline synthetic PR-AUC ($0.879$--$0.957$) reflects learnability under modeled assumptions, not guaranteed real-world UPI fraud performance. Institutional bank/NPCI sandbox validation is required before deployment.
+  \item \textbf{External benchmark gaps:} PaySim quantizes timestamps into hourly batches and omits account ages; IBM AML \texttt{HI-Small} $1.5$\,M covers only $17.58$\,h in training against $7.71$\,d in testing and emphasizes multi-day laundering. Full multi-GB runs and additional generators (e.g., AMLSim~\cite{amlsim2018}) remain future work.
+  \item \textbf{Baseline scope:} Our models focus on tabular tree ensembles (HGB, RF, logistic regression, and rule heuristics). Temporal graph neural networks (TGNs) and XGBoost/LightGBM tuning are deferred to follow-up work.
+  \item \textbf{Cryptographic \& legal boundaries:} RFC~6962 Ed25519 signing (\texttt{src/merkle\_signer.py}) authenticates against an out-of-band trusted key and detects post-export tampering, but does not include RFC-3161 trusted timestamping, hardware HSM key custody, or standalone legal admissibility under Section~63 BSA~\cite{bsa2023}.
+  \item \textbf{Calibration \& AI-assistance disclosure:} Demo keys in \texttt{outputs/v2\_3/} are deterministic benchmark-only keys and must never be used in production. Code scaffolding, refactoring, and manuscript drafting used AI-assisted tooling; all metrics, unit tests ($19/19$ passing), CI smoke checks, and SHA-256 checksums were executed deterministically via the open-source Python suite (\url{https://github.com/jyotiradityagaykwad/golden-hour-mule-reconstruction}).
+\end{itemize}
 
-\section{Limitations \& Ethics}
-All primary policy experiments remain synthetic; external public validation (Table~\ref{tab:ext}) uses 500k-row slices of PaySim~\cite{paysim2016} (CC BY-SA 4.0) and IBM AML~\cite{altman2023aml} (CDLA-Sharing-1.0), whose absolute PR-AUC ($0.0012$--$0.0205$) and mixed IBM AML metrics highlight extreme imbalance, PaySim's hourly timestamp quantization, IBM AML's 27-minute training window (15 positives), and omitted balance/age features. The shifted-OOD evaluation uses a \emph{disjoint synthetic world} generated by the same simulator family (zero shared account IDs or rows), not an external third-party dataset. Reported 95\% confidence intervals use bounded percentile bootstrap resampling ($2{,}000$ resamples, \texttt{seed=42}) across five simulation seeds and reflect across-seed simulator variability rather than real-world population variance. Full multi-GB external runs and pilot bank calibration are required before any live deployment, alongside streaming-latency budgets, customer appeal/unfreeze governance, and federated cross-bank privacy controls. Sequential SHA-256 hash chaining provides technical tamper detection---not cryptographic digital signatures, trusted timestamps, or standalone legal chain-of-custody certification under Section~63 BSA~\cite{bsa2023}. Code and drafting received AI-assisted support; all numbers were produced deterministically by the released Python suite (\texttt{run\_v2.py}, \texttt{src/external\_eval.py}, \texttt{src/plot\_external.py}).
+\section{Conclusion}
+We presented \textbf{Golden-Hour Mule Reconstruction (v3.0)}, addressing concrete cryptographic, simulator-shortcut, evaluation-fairness, and reproducibility issues identified during external review. Hardening the simulator, dropping cash-out edges from training and testing, equalizing policy timing, auditing cross-bank blind silos, verifying external $1.5$\,M-row slices, and fixing RFC~6962 Ed25519 key pinning yield a transparent, reproducible benchmark for multi-bank instant-payment fraud research.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{16}
 \bibitem{paysim2016} E.~A. Lopez-Rojas, A.~Elmir, and S.~Axelsson, ``PaySim: A financial mobile money simulator for fraud detection,'' in \emph{Proc. 28th Eur. Modeling Simulation Symp. (EMSS)}, Larnaca, Cyprus, 2016.
+\bibitem{amlsim2018} M.~Weber, J.~Chen, T.~Suzumura, A.~Pareja, T.~Ma, H.~Kanezashi, T.~Kaler, C.~E. Leiserson, and T.~B. Schardl, ``Scalable graph learning for anti-money laundering: A first look,'' \emph{arXiv:1812.00076}, 2018.
 \bibitem{altman2023aml} E.~Altman et al., ``Realistic synthetic financial transactions for anti-money laundering models,'' in \emph{NeurIPS Datasets and Benchmarks Track}, vol.~36, 2023, doi:10.52202/075280-1300.
 \bibitem{weber2019elliptic} M.~Weber et al., ``Anti-money laundering in Bitcoin: Experimenting with graph convolutional networks for financial forensics,'' \emph{KDD Workshop on Anomaly Detection in Finance}, 2019, arXiv:1908.02591.
+\bibitem{davis2006prroc} J.~Davis and M.~Goadrich, ``The relationship between Precision-Recall and ROC curves,'' in \emph{Proc. 23rd Int. Conf. Mach. Learn. (ICML)}, Pittsburgh, PA, USA, 2006, pp.~233--240, doi:10.1145/1143844.1143874.
+\bibitem{ke2017lightgbm} G.~Ke et al., ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017, pp.~3146--3154.
+\bibitem{breiman2001rf} L.~Breiman, ``Random forests,'' \emph{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001, doi:10.1023/A:1010933404324.
 \bibitem{lundberg2017shap} S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{NeurIPS}, vol.~30, 2017.
 \bibitem{shapley1953} L.~S. Shapley, ``A value for $n$-person games,'' in \emph{Contributions to the Theory of Games}, vol.~2, Princeton Univ. Press, 1953, pp.~307--317.
-\bibitem{rbi_mulehunter} Reserve Bank of India (RBI), ``Statement on Developmental and Regulatory Policies,'' Dec.~6, 2024 (introducing \emph{MuleHunter.AI}, developed by the Reserve Bank Innovation Hub, RBIH). Available: \url{https://www.rbi.org.in} and \url{https://rbihub.in}.
-\bibitem{rbi_dpip} Reserve Bank of India (RBI), ``Statement on Developmental and Regulatory Policies,'' June~7, 2024 (announcing the \emph{Digital Payments Intelligence Platform}, DPIP); operationalized via the Indian Digital Payment Intelligence Corporation (IDPIC, Section~8 entity, incorporated Oct.~16, 2025). Available: \url{https://www.rbi.org.in} and \url{https://www.pib.gov.in}.
+\bibitem{rfc6962} B.~Laurie, A.~Langley, and E.~Kasper, ``Certificate Transparency,'' IETF RFC~6962, June 2013.
+\bibitem{rfc8032} S.~Josefsson and I.~Liusvaara, ``Edwards-Curve Digital Signature Algorithm (EdDSA),'' IRTF RFC~8032, Jan.~2017.
+\bibitem{rbi_mulehunter} Reserve Bank of India (RBI), ``Statement on Developmental and Regulatory Policies,'' Dec.~6, 2024 (introducing \emph{MuleHunter.AI}, developed by RBIH). Available: \url{https://www.rbi.org.in}.
+\bibitem{rbi_dpip} Reserve Bank of India (RBI), ``Statement on Developmental and Regulatory Policies,'' June~7, 2024 (announcing the \emph{Digital Payments Intelligence Platform}, DPIP). Available: \url{https://www.rbi.org.in}.
+\bibitem{i4c_cfcfrms} Ministry of Home Affairs (MHA) / I4C, ``Citizen Financial Cyber Fraud Reporting and Management System (CFCFRMS) and Helpline 1930,'' Press Information Bureau (PIB), Government of India, 2021--2025. Available: \url{https://cybercrime.gov.in}.
 \bibitem{bsa2023} Government of India, \emph{The Bharatiya Sakshya Adhiniyam, 2023 (No.~47 of 2023)}, Sec.~63, 2023.
 \bibitem{dpdp2023} Government of India, \emph{The Digital Personal Data Protection Act, 2023 (No.~22 of 2023)}, 2023.
 \end{thebibliography}

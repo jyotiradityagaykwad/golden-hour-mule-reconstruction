@@ -55,7 +55,7 @@ streamlit run app.py
 - **Day 4 (`v2.4.0` — done):** Security & doc hardening from external review: required out-of-band trusted Ed25519 public key in verifier, true RFC 6962 Section 2.1 Merkle tree (zero duplicate-leaf padding), forgery regression tests, and synced README test counts (`17/17`).
 - **Day 5 (`v2.5.0` — done):** Simulator hardening (`EXT_*` benign settlement traffic, `30%` slow `1–4h` layering, `50%` split cash-outs, `35%` active users in mule pool), 10-seed 4-way feature ablation (`Flat` / `Flat+Temp` / `Flat+Graph` / `Full`), strict no-cashout-edge retrain, fair same-timing real-time `RuleHeuristic` policy, precision / false-alerts-per-day / ₹-wrongly-held metrics, cross-bank blind-silo sweep, and `PARAMETER_PROVENANCE.md` (`outputs/v2_5/`).
 - **Day 6 (`v2.6.0` — done):** Offline Streamlit live replay dashboard (`app.py`), external CSV SHA-256 checksum verifier (`scripts/download_external.py`), and end-to-end hardened CI smoke benchmark (`scripts/ci_smoke.py` wired into `.github/workflows/ci.yml`).
-- **Day 7 (`v3.0.0` — next):** Expanded IEEEtran conference manuscript (`paper/main.tex`, `16` verified references, full `v2.5.0` + `1.5M` external + latency + RFC 6962 Ed25519 sections, *Threats to Validity*), ready for Overleaf compile, new Zenodo version (`10.5281/zenodo.25459198`), and outside peer review.
+- **Day 7 (`v3.0.0` — done):** Expanded IEEEtran conference manuscript (`paper/main.tex`, `16` verified references, full `v2.5.0` + `1.5M` external + latency + RFC 6962 Ed25519 sections, *Threats to Validity*). Ready for Overleaf PDF compile, new Zenodo version (`10.5281/zenodo.25459198`), and outside peer review.
 
 ---
 
