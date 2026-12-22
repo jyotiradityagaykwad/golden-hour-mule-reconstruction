@@ -66,7 +66,7 @@ An automated AI-assisted code audit of our \texttt{v2.0.0} archive identified a 
 \subsection{Ed25519-Signed RFC~6962 Selective-Disclosure Merkle Exports}
 An audit of our initial \texttt{v2.3.0} signer revealed two cryptographic defects: trusting a public key embedded inside the packet (allowing full re-signing forgery), and duplicate-leaf Merkle padding (causing $[a,b,c]$ and $[a,b,c,c]$ to collide). Version \texttt{v2.4.0} (\texttt{src/merkle\_signer.py}) resolves both:
 \begin{itemize}
-  \item \textbf{Out-of-band key pinning:} \texttt{verify\_signed\_packet(packet, trusted\_pubkey\_hex)} strictly \emph{requires} an externally supplied Ed25519 public key (CLI \texttt{--trusted-pubkey} or \texttt{--trusted-pubkey-file}); packet-embedded keys are labeled informational only and ignored for trust.
+  \item \textbf{Out-of-band key pinning:} \texttt{verify\_signed\_packet()} strictly \emph{requires} an externally supplied Ed25519 public key (CLI \texttt{--trusted-pubkey} or \texttt{--trusted-pubkey-file}); packet-embedded keys are labeled informational only and ignored for trust.
   \item \textbf{True RFC~6962 Section~2.1 tree:} Nodes split at $k$, the largest power of 2 strictly less than $n$, with zero duplicate-leaf padding and $0\text{x}00$ (leaf) / $0\text{x}01$ (internal) domain separation.
   \item \textbf{Selective disclosure \& index-path binding:} For a 256-transaction chronological batch (\texttt{TX00000975}), verifying one transaction requires only $8$ SHA-256 sibling hashes ($O(\log N)$) while keeping $255$ unrelated records private. Version \texttt{v3.3.0} additionally enforces strict integer type checks and exact RFC~6962 left/right audit-path binding between \texttt{disclosed\_record\_index} and \texttt{batch\_n\_records}, rejecting index spoofing and truncated/extra proof steps. Automated tests verify rejection of $+$\,Rs.\,$0.01$ edits, full $+$\,Rs.\,$50{,}000$ attacker re-signing, wrong batch counts, spoofed indices, boolean-as-int fields, corrupted siblings, missing external keys, and $[a,b,c]$ vs.\ $[a,b,c,c]$ non-collision.
 \end{itemize}
@@ -99,7 +99,7 @@ RF\_Full & 0.786$\pm$0.036 [0.765, 0.807] & 0.994 & 0.392 \\
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\columnwidth]{../outputs/v2_5/figures/fig9_v25_4way_ablation.pdf}
+\includegraphics[width=0.90\columnwidth]{../outputs/v2_5/figures/fig9_v25_4way_ablation.pdf}
 \caption{Hardened \texttt{v2.5.0} 10-seed PR-AUC with $95\%$ bootstrap CIs: (a)~4-way feature ablation and (b)~strict no-cashout-edge retrain.}
 \label{fig:ablation_v25}
 \end{figure}
@@ -147,7 +147,7 @@ Blanket (180\,m) & 26.99 & 100.0\% & --- & --- & --- \\
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\columnwidth]{../outputs/v2_5/figures/fig10_v25_fair_policy.pdf}
+\includegraphics[width=0.90\columnwidth]{../outputs/v2_5/figures/fig10_v25_fair_policy.pdf}
 \caption{Fair same-timing real-time policies (@ $0.1\%$ validation FPR) versus delayed post-complaint blanket freezes (\texttt{v2.5.0}, 10 seeds).}
 \label{fig:policy_v25}
 \end{figure}
@@ -157,7 +157,7 @@ Simulating partial cross-bank visibility loss (seeds \texttt{42}--\texttt{44}, F
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\columnwidth]{../outputs/v2_5/figures/fig11_v25_xbank_sensitivity.pdf}
+\includegraphics[width=0.86\columnwidth]{../outputs/v2_5/figures/fig11_v25_xbank_sensitivity.pdf}
 \caption{Cross-bank blind-silo visibility sensitivity for \texttt{HGB\_Full} (seeds \texttt{42}--\texttt{44}, \texttt{v2.5.0}).}
 \label{fig:xbank}
 \end{figure}
@@ -166,41 +166,42 @@ Additional 3-seed (\texttt{42}--\texttt{44}) checks (\texttt{src/sensitivity\_v3
 \begin{itemize}
   \item \textbf{Model families (hardened \texttt{v2.5.0}):} A shallow neural baseline (\texttt{MLP\_Full}, layers $64$--$32$) achieves $0.877 \pm 0.024$ PR-AUC and the highest recall@0.1\% FPR ($0.749$), ahead of \texttt{ExtraTrees\_Full} ($0.871 \pm 0.014$, $0.668$), \texttt{HGB\_Full} ($0.867 \pm 0.055$, $0.671$), and \texttt{RF\_Full} ($0.778 \pm 0.027$, $0.406$), showing that gains stem from the rolling $<t$ features rather than a single classifier family.
   \item \textbf{Prevalence sweep (\texttt{harder\_overlap=False}):} Lowering test base rate from $2.104\%$ ($200$ cases) to $0.985\%$ ($110$) and $0.493\%$ ($50$) lowers \texttt{HGB\_Full} PR-AUC from $0.984 \pm 0.009$ to $0.955 \pm 0.042$ and $0.932 \pm 0.031$, illustrating base-rate pressure relevant to real-world instant-payment rails.
-  \item \textbf{Hop-delay shift \& mixed-delay fix (\texttt{src/run\_mixed\_delay.py}):} Evaluating a fast-trained detector on slower attacker dwell causes severe degradation---from $0.962 \pm 0.022$ (\texttt{fast}) to $0.528 \pm 0.026$ (\texttt{10--30\,m}, $-0.434$) and $0.430 \pm 0.030$ (\texttt{1--4\,h}, $-0.532$). \emph{Mitigation:} retraining \texttt{HGB\_Full} on a balanced mixed-delay mixture ($1/3$ each fast, medium, slow) lifts \texttt{medium} PR-AUC from $0.528 \rightarrow 0.893$ ($+0.365$, Rec@0.1\% $0.213 \rightarrow 0.713$) and \texttt{slow} PR-AUC from $0.430 \rightarrow 0.872$ ($+0.442$, Rec@0.1\% $0.202 \rightarrow 0.659$) with a modest $-0.055$ trade-off on pure fast layering ($0.962 \rightarrow 0.907$).
+  \item \textbf{Hop-delay shift \& mixed-delay fix (\texttt{src/run\_mixed\_delay.py}):} Evaluating a fast-trained detector on slower attacker dwell causes severe degradation---from $0.962 \pm 0.022$ (\texttt{fast}) to $0.528 \pm 0.026$ (\texttt{10}--\texttt{30}\,m, $-0.434$) and $0.430 \pm 0.030$ (\texttt{1}--\texttt{4}\,h, $-0.532$). \emph{Mitigation:} retraining \texttt{HGB\_Full} on a balanced mixed-delay mixture ($1/3$ each fast, medium, slow) lifts \texttt{medium} PR-AUC from $0.528 \rightarrow 0.893$ ($+0.365$, Rec@0.1\% $0.213 \rightarrow 0.713$) and \texttt{slow} PR-AUC from $0.430 \rightarrow 0.872$ ($+0.442$, Rec@0.1\% $0.202 \rightarrow 0.659$) with a modest $-0.055$ trade-off on pure fast layering ($0.962 \rightarrow 0.907$).
 \end{itemize}
 
 \begin{table}[ht]
 \centering
 \caption{Additional Baselines, Sensitivity Sweeps \& Mixed-Delay Fix (\texttt{v3.1.0}--\texttt{v3.2.0}, Seeds \texttt{42}--\texttt{44}).}
 \label{tab:sens_v31}
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.4pt}
+\footnotesize
 \begin{tabular}{llcc}
 \toprule
 Study & Condition / Model & PR-AUC & Rec@0.1\% / ROC \\
 \midrule
 Hardened & HGB\_Full & 0.867$\pm$0.055 & Rec 0.671 \\
 Hardened & RF\_Full & 0.778$\pm$0.027 & Rec 0.406 \\
-Hardened & ExtraTrees\_Full & 0.871$\pm$0.014 & Rec 0.668 \\
-Hardened & \textbf{MLP\_Full (64--32)} & \textbf{0.877$\pm$0.024} & \textbf{Rec 0.749} \\
+Hardened & ExtraTrees & 0.871$\pm$0.014 & Rec 0.668 \\
+Hardened & \textbf{MLP (64--32)} & \textbf{0.877$\pm$0.024} & \textbf{Rec 0.749} \\
 \midrule
 Prevalence & 200 cases (2.104\%) & 0.984$\pm$0.009 & ROC 0.999 \\
 Prevalence & 110 cases (0.985\%) & 0.955$\pm$0.042 & ROC 0.993 \\
 Prevalence & 50 cases (0.493\%) & 0.932$\pm$0.031 & ROC 0.999 \\
 \midrule
-Fast-Only Tr. & Fast (25\,s--4\,m) & 0.962$\pm$0.022 & Rec 0.879 \\
-Fast-Only Tr. & Medium (10--30\,m) & 0.528$\pm$0.026 & Rec 0.213 \\
-Fast-Only Tr. & Slow (1--4\,h) & 0.430$\pm$0.030 & Rec 0.202 \\
+Fast-Only & Fast (25\,s--4\,m) & 0.962$\pm$0.022 & Rec 0.879 \\
+Fast-Only & Medium (10--30\,m) & 0.528$\pm$0.026 & Rec 0.213 \\
+Fast-Only & Slow (1--4\,h) & 0.430$\pm$0.030 & Rec 0.202 \\
 \midrule
-\textbf{Mixed-Delay Tr.} & Fast (25\,s--4\,m) & 0.907$\pm$0.013 & Rec 0.741 \\
-\textbf{Mixed-Delay Tr.} & \textbf{Medium (10--30\,m)} & \textbf{0.893$\pm$0.012} & \textbf{Rec 0.713} \\
-\textbf{Mixed-Delay Tr.} & \textbf{Slow (1--4\,h)} & \textbf{0.872$\pm$0.002} & \textbf{Rec 0.659} \\
+\textbf{Mixed-Delay} & Fast (25\,s--4\,m) & 0.907$\pm$0.013 & Rec 0.741 \\
+\textbf{Mixed-Delay} & \textbf{Medium (10--30\,m)} & \textbf{0.893$\pm$0.012} & \textbf{Rec 0.713} \\
+\textbf{Mixed-Delay} & \textbf{Slow (1--4\,h)} & \textbf{0.872$\pm$0.002} & \textbf{Rec 0.659} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\columnwidth]{../outputs/v2/figures/fig7_v2_loto_generalization.pdf}
+\includegraphics[width=0.88\columnwidth]{../outputs/v2/figures/fig7_v2_loto_generalization.pdf}
 \caption{Archived 5-seed Leave-One-Fraud-Type-Out (LOTO) generalization across unseen typologies (\texttt{v2.0.0}, \texttt{HGB\_Full}, mean $\pm$ std).}
 \label{fig:loto}
 \end{figure}
@@ -238,7 +239,7 @@ Measured on Python~3.11.9 with $12$ logical CPUs (\texttt{outputs/v2\_2/latency\
 \begin{itemize}
   \item \textbf{Synthetic primary data:} Because the author specified both fraud typologies and candidate features, headline synthetic PR-AUC ($0.879$--$0.957$) reflects learnability under modeled assumptions, not guaranteed real-world UPI fraud performance. Institutional bank/NPCI sandbox validation is required before deployment.
   \item \textbf{External benchmark gaps:} PaySim quantizes timestamps into hourly batches and omits account ages; IBM AML \texttt{HI-Small} $1.5$\,M covers only $17.58$\,h in training against $7.71$\,d in testing and emphasizes multi-day laundering. Full multi-GB runs and additional generators (e.g., AMLSim~\cite{amlsim2018}) remain future work.
-  \item \textbf{Baseline scope:} Our models focus on tabular tree ensembles (HGB, RF, logistic regression, and rule heuristics). Temporal graph neural networks (TGNs) and XGBoost/LightGBM tuning are deferred to follow-up work.
+  \item \textbf{Baseline scope:} Our models cover tabular ensembles (HGB, RF, ExtraTrees, logistic regression), a shallow neural baseline (MLP), and rule heuristics. Temporal graph neural networks (TGNs) and XGBoost/LightGBM tuning are deferred to follow-up work.
   \item \textbf{Cryptographic \& legal boundaries:} RFC~6962 Ed25519 signing (\texttt{src/merkle\_signer.py}) authenticates against an out-of-band trusted key and detects post-export tampering, but does not include RFC-3161 trusted timestamping, hardware HSM key custody, or standalone legal admissibility under Section~63 BSA~\cite{bsa2023}.
   \item \textbf{Calibration \& AI-assistance disclosure:} Demo packets in \texttt{outputs/v2\_3/} use a fresh OS-CSPRNG ephemeral key whose private half is discarded in memory (operators must pass \texttt{--private-key-file} stored outside version control). Code scaffolding, refactoring, AI-assisted code audits, and manuscript drafting used AI-assisted tooling; note that an AI code audit is \emph{not} independent human peer review. All metrics, unit tests ($21/21$ passing), CI smoke checks, and SHA-256 checksums were executed deterministically via the open-source Python suite (\url{https://github.com/jyotiradityagaykwad/golden-hour-mule-reconstruction}).
 \end{itemize}
