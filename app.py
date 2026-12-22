@@ -27,7 +27,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from src.merkle_signer import sign_batch_merkle, verify_signed_packet
 
 ROOT = Path(__file__).resolve().parent
-DEMO_PUB_HEX = "346894219f462007aabf9d59465042482251a182bb2f987d015b897c0bed8ab3"
+DEMO_PUB_PATH = ROOT / "outputs" / "v2_3" / "demo_trusted_pubkey.hex"
 
 
 def _load_json(rel_path: str) -> dict | None:
@@ -40,7 +40,7 @@ def _load_json(rel_path: str) -> dict | None:
 st.set_page_config(page_title="Golden-Hour Mule Reconstruction", layout="wide")
 st.title("Golden-Hour Mule Reconstruction — Offline Replay Dashboard")
 st.caption(
-    "Synthetic + public-benchmark research suite (`v2.6.0`). "
+    "Synthetic + public-benchmark research suite (`v3.2.0`). "
     "Contains NO live bank/UPI customer data. Zenodo preprint is non-peer-reviewed."
 )
 
@@ -142,7 +142,7 @@ with tab3:
             ],
         )
         test_pkt = copy.deepcopy(pkt)
-        trusted_key = DEMO_PUB_HEX
+        trusted_key = DEMO_PUB_PATH.read_text(encoding="utf-8").strip() if DEMO_PUB_PATH.exists() else ""
         if mode == "1-paisa tamper (+Rs 0.01 amount edit)":
             test_pkt["disclosed_record"]["amount_inr"] = round(float(test_pkt["disclosed_record"]["amount_inr"]) + 0.01, 2)
         elif mode == "Attacker full re-sign forgery (+Rs 50,000 with attacker key)":

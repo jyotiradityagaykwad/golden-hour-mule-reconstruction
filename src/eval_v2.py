@@ -1,7 +1,7 @@
 """
 Revision v2 Rigorous Evaluation Suite (Addressing Board Review Points 2.1-3.1)
 ================================================================================
-Fixes every methodological deficiency identified in the peer-review report:
+Fixes methodological deficiencies identified during the v2 design audit:
   1. Terminological precision: strictly "leakage-controlled / rolling temporal"
      (NO overstated "causal" claims).
   2. Multi-seed robustness: 5 independent seeds reporting mean, std, and 95% CI.

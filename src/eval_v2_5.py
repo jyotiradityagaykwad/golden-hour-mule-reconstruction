@@ -1,7 +1,7 @@
 """
 v2.5.0 Hardened Simulator & Fair Evaluation Suite
 =================================================
-Directly addresses external review items #4, #5, #6, #7 (partial), #10, #11, #12, #13:
+Directly addresses automated AI-assisted code-audit items #4, #5, #6, #7 (partial), #10, #11, #12, #13:
   - Gives EXT_* cash-out accounts realistic legitimate background traffic.
   - Adds harder overlap (slow 1-4h layering, split cash-outs, active users in mule pool).
   - Evaluates a strict NO-CASHOUT-EDGE retrain (drops is_cashout==1 from train, val & test).

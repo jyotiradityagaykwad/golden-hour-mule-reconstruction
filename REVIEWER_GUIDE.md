@@ -1,6 +1,6 @@
 # Outside Reviewer Quick-Verification Guide (10 Minutes)
 
-Thank you for reviewing **Golden-Hour Mule Reconstruction (`v3.1.0`)**. This guide helps ML researchers, fraud investigators, and DFIR practitioners inspect claims honestly in under 10 minutes.
+Thank you for reviewing **Golden-Hour Mule Reconstruction (`v3.2.0`)**. This guide helps ML researchers, fraud investigators, and DFIR practitioners inspect claims honestly in under 10 minutes.
 
 > **Scope Reminder:** Primary results are synthetic (`outputs/v2/` archived baseline; `outputs/v2_5/` hardened 10-seed benchmark). No confidential bank/UPI customer data are included. The Zenodo preprint (`10.5281/zenodo.25459198`) is **non-peer-reviewed**.
 
@@ -15,7 +15,7 @@ python scripts/ci_smoke.py                 # ~5s end-to-end hardened pipeline + 
 ```bash
 # Should exit 0 (valid: true) with pinned external key
 python -m src.merkle_signer --verify-packet outputs/v2_3/v3_signed_merkle_packet.json \
-  --trusted-pubkey 346894219f462007aabf9d59465042482251a182bb2f987d015b897c0bed8ab3
+  --trusted-pubkey-file outputs/v2_3/demo_trusted_pubkey.hex
 
 # Should exit 2 (ERROR: --trusted-pubkey required) when key is omitted
 python -m src.merkle_signer --verify-packet outputs/v2_3/v3_signed_merkle_packet.json
@@ -32,4 +32,4 @@ python -m src.merkle_signer --verify-packet outputs/v2_3/v3_signed_merkle_packet
 3. Are there any attacks remaining against `src/merkle_signer.py` (assuming trusted out-of-band key distribution)?
 
 ## 4. Reporting Issues
-Please open a GitHub issue on `jyotiradityagaykwad/golden-hour-mule-reconstruction` or email `jyotiradityagaykwad@gmail.com`. All valid flaws found in external review are documented openly and fixed with regression tests (see `v2.4.0` and `v2.5.0` release tags).
+Please open a GitHub issue on `jyotiradityagaykwad/golden-hour-mule-reconstruction` or email `jyotiradityagaykwad@gmail.com`. All valid flaws found in code audits or human review are documented openly and fixed with regression tests (see `v2.4.0`, `v2.5.0`, and `v3.2.0` release tags).

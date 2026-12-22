@@ -1,7 +1,7 @@
 """
 Targeted v3.1.0 Sensitivity & Additional Baseline Suite (CPU-Only, 3 Seeds)
 ===========================================================================
-Covers remaining actionable items from external review without adding heavy deps:
+Covers remaining actionable items from the AI-assisted code audit without adding heavy deps:
   1. Additional model families on hardened v2.5.0 world:
      - ExtraTreesClassifier (randomized ensemble)
      - MLPClassifier (shallow neural baseline with StandardScaler)

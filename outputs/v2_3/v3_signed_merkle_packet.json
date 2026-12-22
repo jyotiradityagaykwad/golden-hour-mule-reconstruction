@@ -1,11 +1,11 @@
 {
   "schema": "GHMR-RFC6962-ED25519-V2",
-  "signer_label": "ghmr-v2.4-synthetic-demo-key (NOT production)",
-  "claimed_signer_pubkey_hex": "346894219f462007aabf9d59465042482251a182bb2f987d015b897c0bed8ab3",
+  "signer_label": "ephemeral-csprng-demo-key (private key discarded; NOT reproducible from repo)",
+  "claimed_signer_pubkey_hex": "425d535a591b190b1b2c5d2fc717f20d1b3a91bbe49aacef98e203c362beb05c",
   "issued_utc": "2026-12-22T00:00:00Z",
   "batch_n_records": 256,
   "merkle_root_sha256": "96168eb910c2f51a3ab137c977ebd034ccbc445a6596048c1a495c50817d570b",
-  "root_signature_ed25519_hex": "5de427b78deb89e7d2f97a26ca330ed676de46e5114edf4202eb5f35fa9c70a115059bfb73af2179652f469c226c521843140e55c4dd216857f3aa8d2402270b",
+  "root_signature_ed25519_hex": "95e472cd44e89691034288106d494b0d3b6b25e071601f66224604e4a23a7a58f5245429ceb8171c335760d71a44b6378e3133832045ef62bd2bf7c9e7090802",
   "disclosed_record_index": 100,
   "disclosed_record": {
     "tx_id": "TX00000975",

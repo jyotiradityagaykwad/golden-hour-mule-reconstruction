@@ -1,7 +1,7 @@
 """
 Ed25519-Signed RFC 6962 Merkle Tree & Selective-Disclosure Verifier (v2.4.0)
 ============================================================================
-Fixes two cryptographic defects identified in external review of v2.3.0:
+Fixes two cryptographic defects identified in an automated AI-assisted code audit of v2.3.0:
   1. External Trusted Key Pinning: `verify_signed_packet(packet, trusted_pubkey_hex=...)`
      REQUIRES an out-of-band trusted Ed25519 public key. It never trusts a key
      embedded inside an untrusted packet (blocks re-signing forgery attacks).
@@ -214,8 +214,19 @@ def verify_signed_packet(packet: dict, trusted_pubkey_hex: str) -> Dict[str, obj
         return {"valid": False, "signature_valid": False, "inclusion_proof_valid": False, "error": str(exc)}
 
 
-def generate_v3_demo_artifact(out_dir: Path = Path("outputs/v2_3")) -> Tuple[Path, Path]:
-    """Generate a reproducible RFC 6962 + Ed25519 signed Merkle DFIR artifact from seed 42."""
+def generate_v3_demo_artifact(
+    out_dir: Path = Path("outputs/v2_3"),
+    private_key_file: Path | None = None,
+) -> Tuple[Path, Path]:
+    """
+    Generate a signed RFC 6962 + Ed25519 DFIR artifact from seed 42.
+
+    Security fix (v3.2.0): NEVER derives a key from a hardcoded seed string in
+    source code. If `private_key_file` is supplied (raw 32-byte seed kept outside
+    the repository), it uses that key. Otherwise it generates a fresh OS-CSPRNG
+    ephemeral keypair, writes ONLY the public key to `demo_trusted_pubkey.hex`,
+    and discards the private key immediately in memory.
+    """
     from .eval_v2 import generate_world
 
     _, tx_df, _ = generate_world(seed=42, n_days=6, shifted_world=False)
@@ -237,18 +248,26 @@ def generate_v3_demo_artifact(out_dir: Path = Path("outputs/v2_3")) -> Tuple[Pat
         for row in batch_df.itertuples(index=False)
     ]
 
-    # Deterministic benchmark-only Ed25519 key (NEVER for production!)
-    demo_seed = hashlib.sha256(b"GHMR-V2.4-RFC6962-BENCHMARK-DEMO-KEY").digest()
-    demo_priv = Ed25519PrivateKey.from_private_bytes(demo_seed)
+    if private_key_file is not None:
+        raw_seed = private_key_file.read_bytes()
+        if len(raw_seed) != 32:
+            raise ValueError("private_key_file must contain exactly 32 raw bytes (Ed25519 seed).")
+        demo_priv = Ed25519PrivateKey.from_private_bytes(raw_seed)
+        signer_lbl = "external-operator-key"
+    else:
+        demo_priv = Ed25519PrivateKey.generate()
+        signer_lbl = "ephemeral-csprng-demo-key (private key discarded; NOT reproducible from repo)"
     trusted_pub_hex = demo_priv.public_key().public_bytes_raw().hex()
 
     packet = sign_batch_merkle(
         leaves,
         target_index=target_idx,
         private_key=demo_priv,
-        signer_label="ghmr-v2.4-synthetic-demo-key (NOT production)",
+        signer_label=signer_lbl,
         issued_utc="2026-12-22T00:00:00Z",
     )
+    # Discard reference to private key immediately after signing
+    del demo_priv
     ok_res = verify_signed_packet(packet, trusted_pubkey_hex=trusted_pub_hex)
 
     # Automated forgery tests
@@ -269,16 +288,18 @@ def generate_v3_demo_artifact(out_dir: Path = Path("outputs/v2_3")) -> Tuple[Pat
 
     out_dir.mkdir(parents=True, exist_ok=True)
     pkt_path = out_dir / "v3_signed_merkle_packet.json"
+    pub_path = out_dir / "demo_trusted_pubkey.hex"
     brief_path = out_dir / "v3_signed_merkle_brief.md"
     pkt_path.write_text(json.dumps(packet, indent=2), encoding="utf-8")
+    pub_path.write_text(trusted_pub_hex + "\n", encoding="utf-8")
 
     rec = packet["disclosed_record"]
     md = "\n".join(
         [
-            "# DFIR RFC 6962 Ed25519 Signed Merkle Brief (v2.4.0)",
+            "# DFIR RFC 6962 Ed25519 Signed Merkle Brief (v3.2.0)",
             "",
-            "> **Security Fixes (vs. v2.3.0):** Verifier now **requires an external pinned Ed25519 public key** (blocks self-signed re-signing forgery), and tree padding follows **true RFC 6962 Section 2.1** (no duplicate-leaf padding; `[a,b,c] != [a,b,c,c]`).  ",
-            "> **Demo Key Warning:** Uses a deterministic **benchmark demo Ed25519 key** (public key shown below; never use in production).  ",
+            "> **Security Fixes (v2.4.0 → v3.2.0):** Verifier **requires an external pinned Ed25519 public key**, tree construction follows **true RFC 6962 Section 2.1** (`[a,b,c] != [a,b,c,c]`), and the demo packet is signed with a **fresh OS-CSPRNG ephemeral key** whose private key is discarded in memory (no hardcoded seed string in source code).  ",
+            "> **Production Note:** Pass `--private-key-file /path/outside/repo.key` (32 raw bytes) when signing with a real operator key kept outside version control.  ",
             "> **Legal Scope:** Cryptographic origin auth + selective-disclosure tamper-evidence. Does **not** include an external RFC-3161 trusted timestamp or standalone legal court certification.",
             "",
             "## Summary",
@@ -287,7 +308,7 @@ def generate_v3_demo_artifact(out_dir: Path = Path("outputs/v2_3")) -> Tuple[Pat
             f"- **Undisclosed records kept private:** **`{packet['undisclosed_records_count']}`** (DPDP data-minimization alignment)",
             f"- **Inclusion proof size:** **`{len(packet['inclusion_proof'])}` SHA-256 sibling hashes** (`O(log N)`)",
             f"- **RFC 6962 Merkle root (SHA-256):** `{packet['merkle_root_sha256']}`",
-            f"- **Pinned trusted Ed25519 public key (out-of-band):** `{trusted_pub_hex}`",
+            f"- **Pinned trusted Ed25519 public key (`demo_trusted_pubkey.hex`):** `{trusted_pub_hex}`",
             "",
             "## Automated Forgery & Tamper Tests",
             f"- **Original packet (pinned key):** `valid = {ok_res['valid']}`",
@@ -296,7 +317,7 @@ def generate_v3_demo_artifact(out_dir: Path = Path("outputs/v2_3")) -> Tuple[Pat
             "",
             "## Offline CLI Verification (Requires External Trusted Public Key)",
             "```bash",
-            f"python -m src.merkle_signer --verify-packet {pkt_path.as_posix()} --trusted-pubkey {trusted_pub_hex}",
+            f"python -m src.merkle_signer --verify-packet {pkt_path.as_posix()} --trusted-pubkey-file {pub_path.as_posix()}",
             "```",
             "",
         ]
@@ -307,14 +328,15 @@ def generate_v3_demo_artifact(out_dir: Path = Path("outputs/v2_3")) -> Tuple[Pat
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="RFC 6962 Ed25519 Signed Merkle Selective-Disclosure DFIR tool.")
-    parser.add_argument("--generate-demo", action="store_true", help="Generate v2.4 synthetic signed Merkle brief & packet.")
+    parser.add_argument("--generate-demo", action="store_true", help="Generate v3.2 signed Merkle brief & packet (ephemeral CSPRNG key).")
+    parser.add_argument("--private-key-file", type=Path, help="Optional 32-byte raw Ed25519 private key file stored OUTSIDE the repo.")
     parser.add_argument("--verify-packet", type=Path, help="Independently verify a signed Merkle packet JSON offline.")
     parser.add_argument("--trusted-pubkey", type=str, help="Required external trusted Ed25519 public key (64 hex chars).")
     parser.add_argument("--trusted-pubkey-file", type=Path, help="File containing the external trusted Ed25519 public key hex.")
     args = parser.parse_args()
 
     if args.generate_demo:
-        pkt_p, brief_p = generate_v3_demo_artifact()
+        pkt_p, brief_p = generate_v3_demo_artifact(private_key_file=args.private_key_file)
         print(f"Generated {pkt_p} and {brief_p}")
         return 0
     if args.verify_packet:

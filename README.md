@@ -1,4 +1,4 @@
-# Golden-Hour Mule Reconstruction (`paper1_upi_mule` — Revision v2)
+# Golden-Hour Mule Reconstruction (`paper1_upi_mule` — `v3.2.0`)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25459199.svg)](https://doi.org/10.5281/zenodo.25459199)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0004--2679--378X-green.svg)](https://orcid.org/0009-0004-2679-378X)
@@ -47,33 +47,45 @@ streamlit run app.py
 
 ---
 
-## Active Development Roadmap (`v2.1.0` → `v3.0.0` IEEE Upgrade)
+## Active Development Roadmap (`v2.1.0` → `v3.2.0`)
 
 - **Day 1 (`v2.1.0` — done):** Macro-calibrated NPCI/MHA/I4C diurnal, ticket-size, and Golden-Hour reporting-delay module (`src/calibration.py`, `tests/test_calibration.py`, `outputs/v2_1/calibration_audit.json`).
 - **Day 2 (`v2.2.0` — done):** Expanded **3,000,000-row** external validation (`1.5M` PaySim + `1.5M` IBM AML `HI-Small`) + CPU inference/export latency benchmark (`src/latency_bench.py`, `tests/test_latency.py`, `outputs/v2_2/`).
 - **Day 3 (`v2.3.0` — done):** Ed25519-signed Merkle Tree + selective-disclosure single-record inclusion proofs + regenerated v3 DFIR brief (`src/merkle_signer.py`, `tests/test_merkle_signer.py`, `outputs/v2_3/`).
-- **Day 4 (`v2.4.0` — done):** Security & doc hardening from external review: required out-of-band trusted Ed25519 public key in verifier, true RFC 6962 Section 2.1 Merkle tree (zero duplicate-leaf padding), forgery regression tests, and synced README test counts (`17/17`).
+- **Day 4 (`v2.4.0` — done):** Security & doc hardening from an automated AI-assisted code audit: required out-of-band trusted Ed25519 public key in verifier, true RFC 6962 Section 2.1 Merkle tree (zero duplicate-leaf padding), forgery regression tests, and synced README test counts (`17/17`).
 - **Day 5 (`v2.5.0` — done):** Simulator hardening (`EXT_*` benign settlement traffic, `30%` slow `1–4h` layering, `50%` split cash-outs, `35%` active users in mule pool), 10-seed 4-way feature ablation (`Flat` / `Flat+Temp` / `Flat+Graph` / `Full`), strict no-cashout-edge retrain, fair same-timing real-time `RuleHeuristic` policy, precision / false-alerts-per-day / ₹-wrongly-held metrics, cross-bank blind-silo sweep, and `PARAMETER_PROVENANCE.md` (`outputs/v2_5/`).
 - **Day 6 (`v2.6.0` — done):** Offline Streamlit live replay dashboard (`app.py`), external CSV SHA-256 checksum verifier (`scripts/download_external.py`), and end-to-end hardened CI smoke benchmark (`scripts/ci_smoke.py` wired into `.github/workflows/ci.yml`).
-- **Day 7 (`v3.0.0` → `v3.1.0` — done):** Expanded IEEEtran conference manuscript (`paper/main.tex`, `16` verified references, embedded `fig7` + `fig9`–`fig11`, `v2.5.0` 10-seed tables, `v3.1.0` ExtraTrees/MLP baselines + prevalence & hop-delay sensitivity sweeps in `outputs/v3_1/`, `CITATION.cff`, `REVIEWER_GUIDE.md`). Ready for Overleaf compile, new Zenodo version (`10.5281/zenodo.25459198`), and outside peer review.
+- **Day 7 (`v3.0.0` → `v3.2.0` — done):** Expanded IEEEtran conference manuscript (`paper/main.tex`, `16` verified references, `fig7` + `fig9`–`fig11`), `MLP`/`ExtraTrees` baselines + prevalence & hop-delay sweeps (`outputs/v3_1/`), **mixed-delay training experiment** (`outputs/v3_2/`), **OS-CSPRNG ephemeral demo key** (no reproducible seed in repo), `CITATION.cff`, and `REVIEWER_GUIDE.md`. Ready for Overleaf compile, new Zenodo version (`10.5281/zenodo.25459198`), and **independent human review**.
 
 ---
 
-## Key Verified Results (Revision v2 — Strict Timestamp Batching, 5 Seeds)
+## Headline Verified Results — Hardened `v2.5.0` Suite (10 Seeds `42–51`)
 
-- **Standard Test (`outputs/v2/summary_v2.md`):**
-  - `RuleHeuristic`: PR-AUC `0.150 ± 0.006` | Recall @ 0.1% FPR = `2.1%`
-  - `HGB_Flat` (single-row): PR-AUC `0.272 ± 0.049` | Recall @ 0.1% FPR = `8.6%`
-  - `RF_Full` (rolling graph-temporal): PR-AUC `0.913 ± 0.013` | Recall @ 0.1% FPR = `62.6%`
-  - **`HGB_Full` (rolling graph-temporal):** PR-AUC **`0.957 ± 0.014`** | Recall @ 0.1% FPR = **`84.3%`** (paired Δ vs. `HGB_Flat`: `+0.6846 [+0.6499, +0.7194]`)
-- **Disjoint Synthetic Shifted-OOD World (same simulator family, zero shared IDs/rows):**
-  - `RuleHeuristic`: PR-AUC `0.072 ± 0.003` | `HGB_Flat`: `0.224 ± 0.026`
-  - `RF_Full`: PR-AUC `0.660 ± 0.020` (Recall @ 0.5% FPR = **`79.2%`**)
-  - **`HGB_Full`:** PR-AUC **`0.661 ± 0.022`** (Recall @ 0.1% FPR = **`40.3%`**)
-- **Timestamp-Only Blanket Retention:** `81.09%` (`15 min`) → `38.61%` (`30 min`) → `14.68%` (`60 min`) → **`0.00%` (`180 min`)** while freezing `100%` of innocent sinks.
-- **Smart Freeze @ 0.1% Validation FPR:** `95.11 ± 2.54%` intercepted (Std, median `54s [14, 105]`, benign full-freeze FPR `1.65 ± 0.46%`); `74.76 ± 2.18%` intercepted (OOD, median `109s [0, 234]`).
-- **Innocent-Sink Guard Audit (5 Seeds, Honest Trade-Off):** Fraud-adjacent innocent precision = `0.292 ± 0.062` (Std) / `0.162 ± 0.014` (OOD) with **mule leak rate `15.9 ± 3.8%` (Std) / `39.6 ± 3.7%` (OOD)** routed to review mode (`STAY_OPEN_TARGETED_LIEN`). Low-history OOD (`3/5` dual-class seeds): prec `0.024 ± 0.019`, mule leak `26.1 ± 4.6%`.
-- **5-Seed LOTO PR-AUC:** `digital_arrest` `0.880 ± 0.082` • `mule_smurfing` `0.838 ± 0.047` • `qr_diversion` `0.654 ± 0.029` • `task_scam` `0.617 ± 0.099` (lowest Recall@0.5 `0.511`) • `wrong_transfer_trap` `0.602 ± 0.171` (lowest mean PR-AUC).
+> **Use these hardened numbers as the primary benchmark.** The earlier `v2.0.0` suite (kept below under *Archived Baseline*) gave cash-out `EXT_*` accounts zero legitimate traffic and is superseded.
+
+- **Hardened 4-Way Feature Ablation (`outputs/v2_5/summary_v2_5.md`, 10 seeds, 95% bootstrap CI):**
+  - `RuleHeuristic`: PR-AUC `0.106 ± 0.025` | Recall @ 0.1% FPR = `0.011`
+  - `HGB_Flat`: PR-AUC `0.256 ± 0.039` | Recall @ 0.1% FPR = `0.074`
+  - `HGB_FlatGraph`: PR-AUC `0.729 ± 0.023` | Recall @ 0.1% FPR = `0.428`
+  - `HGB_FlatTemp`: PR-AUC `0.824 ± 0.031` | Recall @ 0.1% FPR = `0.641`
+  - `RF_Full`: PR-AUC `0.786 ± 0.036` | Recall @ 0.1% FPR = `0.392`
+  - **`HGB_Full`:** PR-AUC **`0.879 ± 0.032 [0.860, 0.898]`** | ROC-AUC `0.995` | Recall @ 0.1% FPR = **`0.697`**
+- **Strict No-Cashout-Edge Retrain** (`is_cashout == 1` dropped from train, val & test): **`HGB_Full` `0.759 ± 0.033`** vs. `RF_Full` `0.647 ± 0.053` vs. `HGB_Flat` `0.233 ± 0.029`.
+- **Hardened Disjoint Synthetic OOD (10 seeds):** **`HGB_Full` `0.715 ± 0.047`** (`Rec@0.1% = 0.511`) vs. `RF_Full` `0.667 ± 0.026` vs. `HGB_Flat` `0.260 ± 0.030` vs. `RuleHeuristic` `0.060 ± 0.002`.
+- **Fair Same-Timing Policies @ 0.1% Val FPR vs. Delayed Blanket Reference:**
+  - `RuleHeuristic (Real-Time)`: **`6.86 ± 4.96%`** value saved | `0.00%` sinks frozen | prec `0.096` | `4.7` FA/day | **`₹493,964`/day** wrongly held
+  - `HGB_Full Binary (Real-Time)`: **`80.42 ± 6.84%`** value saved | `56.65%` sinks frozen | prec `0.883` | `4.8` FA/day | `₹87,468`/day
+  - **`HGB_Full Smart 3-Role (Real-Time)`:** **`73.80 ± 8.29%`** value saved (`-6.62 pp` value-saved trade-off vs. Binary) | **`0.45%`** sinks frozen | **`0.883`** prec | **`3.9`** FA/day | **`₹67,364`/day** wrongly held
+  - **Delayed Blanket Trade-Off (Openly Reported):** Under `30%` slow layering, a `15 min` blanket freeze retains **`90.93 ± 6.25%`** gross exit value — **higher than Smart 3-Role's `73.80%`** — at the cost of freezing **`100.00%` of innocent sinks**. At `30/60/180 min`, blanket retention drops to `61.98% / 43.73% / 26.99%` while still freezing `100.00%` of innocent sinks.
+- **Cross-Bank Blind-Silo Sensitivity (seeds `42–44`):** `0%` hidden `0.867` → `30%` hidden `0.791` → `50%` hidden `0.701`.
+- **Additional Baselines (`outputs/v3_1/`, seeds `42–44`):** `MLP_Full (64–32)` `0.877 ± 0.024` (`Rec@0.1% = 0.749`) • `ExtraTrees_Full` `0.871 ± 0.014` (`0.668`) • `HGB_Full` `0.867 ± 0.055` (`0.671`) • `RF_Full` `0.778 ± 0.027` (`0.406`).
+- **Mixed-Delay Training Fix (`outputs/v3_2/`, seeds `42–44`):** Fast-only training collapses on slower dwell (`0.962 → 0.528 → 0.430` across `fast / 10–30m / 1–4h`); training on balanced mixed delays restores **`0.907 / 0.893 / 0.872`** PR-AUC (`Rec@0.1%`: `0.741 / 0.713 / 0.659`, **`+0.442`** PR-AUC on `1–4h` slow fraud).
+
+### Archived `v2.0.0` Baseline (Superseded — Zero `EXT_*` Benign Traffic)
+
+- `outputs/v2/summary_v2.md` (5 seeds `42–46`): `HGB_Full` PR-AUC `0.957 ± 0.014` (Std), `0.661 ± 0.022` (OOD), Smart Freeze `95.11 ± 2.54%` (Std) / `74.76 ± 2.18%` (OOD). Retained unchanged for Zenodo v1 provenance.
+- **5-Seed LOTO PR-AUC (`v2.0.0`):** `digital_arrest` `0.880 ± 0.082` • `mule_smurfing` `0.838 ± 0.047` • `qr_diversion` `0.654 ± 0.029` • `task_scam` `0.617 ± 0.099` • `wrong_transfer_trap` `0.602 ± 0.171`.
+- **Innocent-Sink Guard Audit (`v2.0.0`, Fraud-Adjacent):** prec `0.292 ± 0.062` / mule leak `15.9 ± 3.8%` (Std); prec `0.162 ± 0.014` / mule leak `39.6 ± 3.7%` (OOD); low-history OOD (`3/5` dual-class seeds): prec `0.024 ± 0.019`, mule leak `26.1 ± 4.6%`.
 
 ---
 
