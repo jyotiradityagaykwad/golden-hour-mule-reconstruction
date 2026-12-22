@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this benchmark or code, please cite it as below. Note that the Zenodo archive is a non-peer-reviewed preprint."
+title: "Golden-Hour Mule Reconstruction: A Hardened Leakage-Controlled Rolling Graph-Temporal Benchmark and Signed Smart-Freeze Framework for Instant-Payment Fraud"
+version: 3.1.0
+date-released: 2026-12-22
+authors:
+  - family-names: "Gaykwad"
+    given-names: "Jyotiraditya"
+    orcid: "https://orcid.org/0009-0004-2679-378X"
+    email: "jyotiradityagaykwad@gmail.com"
+    affiliation: "Cyber Shadow Matrix (MSME-Registered), Faizpur, Maharashtra, India"
+repository-code: "https://github.com/jyotiradityagaykwad/golden-hour-mule-reconstruction"
+doi: "10.5281/zenodo.25459198"
+license: MIT
+keywords:
+  - instant-payment fraud
+  - UPI
+  - money-mule detection
+  - digital forensics
+  - RFC 6962
+  - Ed25519
+  - synthetic benchmark

@@ -21,7 +21,7 @@ ORCID: \href{https://orcid.org/0009-0004-2679-378X}{0009-0004-2679-378X}}
 \maketitle
 
 \begin{abstract}
-Instant-payment systems such as India's Unified Payments Interface (UPI) settle retail transfers across competing banks within seconds. Authorized Push Payment (APP) scams exploit this speed: victims authenticate the initial transfer voluntarily, after which funds layer rapidly through rented or dormant ``mule'' accounts and occasionally touch innocent merchants. We present \textbf{Golden-Hour Mule Reconstruction (v3.0)}, a reproducible, CPU-only, leakage-controlled synthetic and public-benchmark framework combining two-phase timestamp-batched feature extraction (strictly $<t$), a hardened 10-seed simulator that eliminates zero-history cash-out shortcuts (mean $3{,}989.5$ benign inflows per seed to exit accounts, $30\%$ slow $1$--$4$\,h layering, $50\%$ split cash-outs, and $35\%$ active user/student relays), a 4-way feature ablation, a strict no-cashout-edge retrain, fair same-timing policy evaluation reporting precision, false alerts/day, and INR wrongly held/day, cross-bank blind-silo sensitivity, expanded $1.5$\,M-row strict-boundary slices of PaySim and IBM AML \texttt{HI-Small}, CPU inference latency profiling, and an Ed25519-signed RFC~6962 selective-disclosure Merkle verifier with mandatory out-of-band key pinning. On the hardened 10-seed benchmark, \texttt{HGB\_Full} drops honestly from $0.957 \pm 0.014$ (v2.0 baseline) to $0.879 \pm 0.032$ PR-AUC ($0.759 \pm 0.033$ when cash-out edges are dropped from train, val, and test), still far above \texttt{HGB\_Flat} ($0.256 \pm 0.039$) and a legacy rule heuristic ($0.106 \pm 0.025$). In fair same-timing policy evaluation at $0.1\%$ validation FPR, Smart 3-Role Freeze saves $73.80 \pm 8.29\%$ of exit value (versus $6.86 \pm 4.96\%$ for a real-time rule and $80.42 \pm 6.84\%$ for binary ML) while cutting innocent-sink full freezes from $56.65\%$ (binary ML) and $100\%$ (delayed blanket) to $0.45\%$, with $88.3\%$ precision, $3.9$ false alerts/day, and Rs.\,$67{,}364$/day wrongly held. On $1.5$\,M-row PaySim, \texttt{RF\_Full} reaches $0.0631$ PR-AUC ($203.8\times$ prevalence lift, $6.9\times$ flat); on $1.5$\,M-row IBM AML \texttt{HI-Small}, global ranking rises sharply ($0.8857$ ROC-AUC for \texttt{HGB\_Full}) while \texttt{HGB\_Flat} retains higher PR-AUC ($0.0149$ vs.\ $0.0087$), underscoring horizon mismatch for multi-day AML layering. Primary experiments remain synthetic; no live bank/UPI customer data are used.
+Instant-payment systems such as India's Unified Payments Interface (UPI) settle retail transfers across competing banks within seconds. Authorized Push Payment (APP) scams exploit this speed: victims authenticate the initial transfer voluntarily, after which funds layer rapidly through rented or dormant ``mule'' accounts and occasionally touch innocent merchants. We present \textbf{Golden-Hour Mule Reconstruction (v3.1)}, a reproducible, CPU-only, leakage-controlled synthetic and public-benchmark framework combining two-phase timestamp-batched feature extraction (strictly $<t$), a hardened 10-seed simulator that eliminates zero-history cash-out shortcuts (mean $3{,}989.5$ benign inflows per seed to exit accounts, $30\%$ slow $1$--$4$\,h layering, $50\%$ split cash-outs, and $35\%$ active user/student relays), a 4-way feature ablation, a strict no-cashout-edge retrain, fair same-timing policy evaluation reporting precision, false alerts/day, and INR wrongly held/day, cross-bank blind-silo sensitivity, expanded $1.5$\,M-row strict-boundary slices of PaySim and IBM AML \texttt{HI-Small}, CPU inference latency profiling, and an Ed25519-signed RFC~6962 selective-disclosure Merkle verifier with mandatory out-of-band key pinning. On the hardened 10-seed benchmark, \texttt{HGB\_Full} drops honestly from $0.957 \pm 0.014$ (v2.0 baseline) to $0.879 \pm 0.032$ PR-AUC ($0.759 \pm 0.033$ when cash-out edges are dropped from train, val, and test), still far above \texttt{HGB\_Flat} ($0.256 \pm 0.039$) and a legacy rule heuristic ($0.106 \pm 0.025$). In fair same-timing policy evaluation at $0.1\%$ validation FPR, Smart 3-Role Freeze saves $73.80 \pm 8.29\%$ of exit value (versus $6.86 \pm 4.96\%$ for a real-time rule and $80.42 \pm 6.84\%$ for binary ML) while cutting innocent-sink full freezes from $56.65\%$ (binary ML) and $100\%$ (delayed blanket) to $0.45\%$, with $88.3\%$ precision, $3.9$ false alerts/day, and Rs.\,$67{,}364$/day wrongly held. On $1.5$\,M-row PaySim, \texttt{RF\_Full} reaches $0.0631$ PR-AUC ($203.8\times$ prevalence lift, $6.9\times$ flat); on $1.5$\,M-row IBM AML \texttt{HI-Small}, global ranking rises sharply ($0.8857$ ROC-AUC for \texttt{HGB\_Full}) while \texttt{HGB\_Flat} retains higher PR-AUC ($0.0149$ vs.\ $0.0087$), underscoring horizon mismatch for multi-day AML layering. Primary experiments remain synthetic; no live bank/UPI customer data are used.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -97,6 +97,13 @@ RF\_Full & 0.786$\pm$0.036 [0.765, 0.807] & 0.994 & 0.392 \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\columnwidth]{../outputs/v2_5/figures/fig9_v25_4way_ablation.pdf}
+\caption{Hardened \texttt{v2.5.0} 10-seed PR-AUC with $95\%$ bootstrap CIs: (a)~4-way feature ablation and (b)~strict no-cashout-edge retrain.}
+\label{fig:ablation_v25}
+\end{figure}
+
 \begin{table}[ht]
 \centering
 \caption{Strict No-Cashout-Edge Retrain (\texttt{is\_cashout==1} Dropped Everywhere, 10 Seeds).}
@@ -138,8 +145,54 @@ Blanket (180\,m) & 26.99 & 100.0\% & --- & --- & --- \\
 \end{tabular}
 \end{table}
 
-\subsection{Cross-Bank Blind-Silo Sensitivity}
-Simulating partial cross-bank visibility loss (seeds \texttt{42}--\texttt{44}) by randomly hiding cross-bank edges before feature extraction causes monotonic PR-AUC degradation for \texttt{HGB\_Full}: from $0.867 \pm 0.055$ ($0\%$ hidden) to $0.791 \pm 0.034$ ($30\%$ hidden, $-0.076$) and $0.701 \pm 0.032$ ($50\%$ hidden, $-0.166$), quantifying the operational value of multi-bank intelligence sharing.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\columnwidth]{../outputs/v2_5/figures/fig10_v25_fair_policy.pdf}
+\caption{Fair same-timing real-time policies (@ $0.1\%$ validation FPR) versus delayed post-complaint blanket freezes (\texttt{v2.5.0}, 10 seeds).}
+\label{fig:policy_v25}
+\end{figure}
+
+\subsection{Cross-Bank Blind-Silo, Prevalence, Hop-Delay \& Model-Family Sensitivity}
+Simulating partial cross-bank visibility loss (seeds \texttt{42}--\texttt{44}, Fig.~\ref{fig:xbank}) by randomly hiding cross-bank edges before feature extraction causes monotonic PR-AUC degradation for \texttt{HGB\_Full}: from $0.867 \pm 0.055$ ($0\%$ hidden) to $0.791 \pm 0.034$ ($30\%$ hidden, $-0.076$) and $0.701 \pm 0.032$ ($50\%$ hidden, $-0.166$), quantifying the operational value of multi-bank intelligence sharing.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\columnwidth]{../outputs/v2_5/figures/fig11_v25_xbank_sensitivity.pdf}
+\caption{Cross-bank blind-silo visibility sensitivity for \texttt{HGB\_Full} (seeds \texttt{42}--\texttt{44}, \texttt{v2.5.0}).}
+\label{fig:xbank}
+\end{figure}
+
+Additional 3-seed (\texttt{42}--\texttt{44}) checks (\texttt{src/sensitivity\_v3.py}, Table~\ref{tab:sens_v31}) further probe model-family sensitivity, fraud prevalence, and attacker dwell shifts:
+\begin{itemize}
+  \item \textbf{Model families (hardened \texttt{v2.5.0}):} A shallow neural baseline (\texttt{MLP\_Full}, layers $64$--$32$) achieves $0.877 \pm 0.024$ PR-AUC and the highest recall@0.1\% FPR ($0.749$), ahead of \texttt{ExtraTrees\_Full} ($0.871 \pm 0.014$, $0.668$), \texttt{HGB\_Full} ($0.867 \pm 0.055$, $0.671$), and \texttt{RF\_Full} ($0.778 \pm 0.027$, $0.406$), showing that gains stem from the rolling $<t$ features rather than a single classifier family.
+  \item \textbf{Prevalence sweep (\texttt{harder\_overlap=False}):} Lowering test base rate from $2.104\%$ ($200$ cases) to $0.985\%$ ($110$) and $0.493\%$ ($50$) lowers \texttt{HGB\_Full} PR-AUC from $0.984 \pm 0.009$ to $0.955 \pm 0.042$ and $0.932 \pm 0.031$, illustrating base-rate pressure relevant to real-world instant-payment rails.
+  \item \textbf{Hop-delay shift (trained fast \texttt{25s--4m}, \texttt{harder\_overlap=False}):} Evaluating a fast-trained detector on slower attacker dwell causes severe degradation---from $0.962 \pm 0.022$ (\texttt{fast}) to $0.528 \pm 0.026$ (\texttt{10--30\,m}, $-0.434$) and $0.430 \pm 0.030$ (\texttt{1--4\,h}, $-0.532$)---exposing the acute failure mode of rapid-hop detectors under adaptive slowing.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Additional Baselines \& Sensitivity Sweeps (\texttt{v3.1.0}, Seeds \texttt{42}--\texttt{44}).}
+\label{tab:sens_v31}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcc}
+\toprule
+Study & Condition / Model & PR-AUC & Rec@0.1\% / ROC \\
+\midrule
+Hardened & HGB\_Full & 0.867$\pm$0.055 & Rec 0.671 \\
+Hardened & RF\_Full & 0.778$\pm$0.027 & Rec 0.406 \\
+Hardened & ExtraTrees\_Full & 0.871$\pm$0.014 & Rec 0.668 \\
+Hardened & \textbf{MLP\_Full (64--32)} & \textbf{0.877$\pm$0.024} & \textbf{Rec 0.749} \\
+\midrule
+Prevalence & 200 cases (2.104\%) & 0.984$\pm$0.009 & ROC 0.999 \\
+Prevalence & 110 cases (0.985\%) & 0.955$\pm$0.042 & ROC 0.993 \\
+Prevalence & 50 cases (0.493\%) & 0.932$\pm$0.031 & ROC 0.999 \\
+\midrule
+Hop Delay & Fast (25\,s--4\,m) & 0.962$\pm$0.022 & ROC 0.994 \\
+Hop Delay & Medium (10--30\,m) & 0.528$\pm$0.026 & ROC 0.955 \\
+Hop Delay & Slow (1--4\,h) & 0.430$\pm$0.030 & ROC 0.912 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[ht]
 \centering
@@ -187,7 +240,7 @@ Measured on Python~3.11.9 with $12$ logical CPUs (\texttt{outputs/v2\_2/latency\
 \end{itemize}
 
 \section{Conclusion}
-We presented \textbf{Golden-Hour Mule Reconstruction (v3.0)}, addressing concrete cryptographic, simulator-shortcut, evaluation-fairness, and reproducibility issues identified during external review. Hardening the simulator, dropping cash-out edges from training and testing, equalizing policy timing, auditing cross-bank blind silos, verifying external $1.5$\,M-row slices, and fixing RFC~6962 Ed25519 key pinning yield a transparent, reproducible benchmark for multi-bank instant-payment fraud research.
+We presented \textbf{Golden-Hour Mule Reconstruction (v3.1)}, addressing concrete cryptographic, simulator-shortcut, evaluation-fairness, and reproducibility issues identified during external review. Hardening the simulator, dropping cash-out edges from training and testing, equalizing policy timing, auditing cross-bank blind silos and hop-delay shifts, comparing tree and neural baselines, verifying external $1.5$\,M-row slices, and fixing RFC~6962 Ed25519 key pinning yield a transparent, reproducible benchmark for multi-bank instant-payment fraud research.
 
 \begin{thebibliography}{16}
 \bibitem{paysim2016} E.~A. Lopez-Rojas, A.~Elmir, and S.~Axelsson, ``PaySim: A financial mobile money simulator for fraud detection,'' in \emph{Proc. 28th Eur. Modeling Simulation Symp. (EMSS)}, Larnaca, Cyprus, 2016.
